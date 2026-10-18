@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+
+{% block title %}Academic Profile - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="max-width: 680px; margin: 1.5rem auto;">
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1.25rem; display: inline-flex; align-items: center; gap: 0.4rem;">
+    ← Back to Dashboard
+  </a>
+
+  <div class="card" style="padding: 2.25rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+    <div style="margin-bottom: 1.5rem;">
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+        <span class="badge" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 0.2rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Academic Baseline</span>
+        <span class="badge" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 0.2rem 0.5rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">🔒 AES-256 Encrypted</span>
+      </div>
+      <h1 class="card-title" style="font-size: 1.55rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem;">Academic Performance Profile</h1>
+      <p class="card-subtitle" style="font-size: 0.9rem; color: #64748b;">
+        Enter your Class 10 and 12 subject marks to establish your quantitative and computational readiness baseline.
+      </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('student.academic') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="grid-2" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label" for="board" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Examination Board</label>
+          <select id="board" name="board" class="form-control" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff;">
+            <option value="CBSE" {% if record and record.board == 'CBSE' %}selected{% endif %}>CBSE</option>
+            <option value="ICSE" {% if record and record.board == 'ICSE' %}selected{% endif %}>ICSE / ISC</option>
+            <option value="State Board" {% if record and record.board == 'State Board' %}selected{% endif %}>State Board</option>
+            <option value="IB" {% if record and record.board == 'IB' %}selected{% endif %}>International Baccalaureate (IB)</option>
+            <option value="Cambridge" {% if record and record.board == 'Cambridge' %}selected{% endif %}>Cambridge (IGCSE/A-Levels)</option>
+            <option value="Other" {% if record and record.board == 'Other' %}selected{% endif %}>Other Recognized System</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="class10_percentage" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Class 10 Percentage (0-100)</label>
+          <input type="number" step="0.01" min="0" max="100" id="class10_percentage" name="class10_percentage" class="form-control" value="{{ record.class10_percentage if record else '' }}" required placeholder="e.g. 92.4" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+      </div>
+
+      <h3 style="font-size: 1.05rem; font-weight: 700; color: #0f172a; margin: 1.5rem 0 0.85rem; padding-bottom: 0.4rem; border-bottom: 1px solid #e2e8f0;">
+        Class 12 Subject Marks
+      </h3>
+
+      <div class="grid-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1rem;">
+        <div class="form-group">
+          <label class="form-label" for="class12_math" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Mathematics *</label>
+          <input type="number" step="0.01" min="0" max="100" id="class12_math" name="class12_math" class="form-control" value="{{ record.class12_math if record else '' }}" required placeholder="e.g. 95" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="class12_physics" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Physics *</label>
+          <input type="number" step="0.01" min="0" max="100" id="class12_physics" name="class12_physics" class="form-control" value="{{ record.class12_physics if record else '' }}" required placeholder="e.g. 88" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="class12_chemistry" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Chemistry *</label>
+          <input type="number" step="0.01" min="0" max="100" id="class12_chemistry" name="class12_chemistry" class="form-control" value="{{ record.class12_chemistry if record else '' }}" required placeholder="e.g. 85" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+      </div>
+
+      <div class="grid-3" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+        <div class="form-group">
+          <label class="form-label" for="class12_biology" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Biology (Optional)</label>
+          <input type="number" step="0.01" min="0" max="100" id="class12_biology" name="class12_biology" class="form-control" value="{{ record.class12_biology if record else '' }}" placeholder="e.g. 90" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="class12_cs" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Computer Science (Opt)</label>
+          <input type="number" step="0.01" min="0" max="100" id="class12_cs" name="class12_cs" class="form-control" value="{{ record.class12_cs if record else '' }}" placeholder="e.g. 98" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="class12_overall" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Overall Aggregate *</label>
+          <input type="number" step="0.01" min="0" max="100" id="class12_overall" name="class12_overall" class="form-control" value="{{ record.class12_overall if record else '' }}" required placeholder="e.g. 91.5" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+      </div>
+
+      <div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 0.95rem; font-weight: 600; border-radius: 8px;">
+          Save Academic Profile →
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

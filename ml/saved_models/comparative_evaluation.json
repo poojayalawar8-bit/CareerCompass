@@ -1,0 +1,12 @@
+{
+  "Random Forest Baseline": {
+    "Top-1 Accuracy": "75.10%",
+    "Top-3 Accuracy": "99.30%",
+    "Macro F1": "0.7508"
+  },
+  "Deep Neural Network (MLP)": {
+    "Top-1 Accuracy": "76.10%",
+    "Top-3 Accuracy": "99.50%",
+    "Macro F1": "0.7578"
+  }
+}

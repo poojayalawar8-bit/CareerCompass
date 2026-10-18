@@ -1,0 +1,186 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Console - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2rem;">
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+        <span class="badge badge-indigo">Administrative Portal</span>
+        <span class="badge badge-emerald">Operational</span>
+      </div>
+      <h1 style="font-size: 2rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+        Career Readiness Administration Console
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+        Monitor platform metrics, manage question banks, review student activity, and adjust scoring parameters.
+      </p>
+    </div>
+
+    <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+      <a href="{{ url_for('admin.manage_users') }}" class="btn btn-outline btn-sm">👥 Manage Students</a>
+      <a href="{{ url_for('admin.manage_questions') }}" class="btn btn-outline btn-sm">❓ Questions</a>
+      <a href="{{ url_for('admin.manage_branches') }}" class="btn btn-outline btn-sm">📚 Career Data</a>
+      <a href="{{ url_for('admin.manage_weights') }}" class="btn btn-secondary btn-sm">⚙️ Settings</a>
+    </div>
+  </div>
+</div>
+
+<!-- TOP METRIC CARDS (4 COLUMNS) -->
+<div class="grid-4" style="margin-bottom: 2rem;">
+  <!-- Total Students -->
+  <div class="card" style="border-left: 3px solid var(--primary);">
+    <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+      Total Students
+    </div>
+    <div style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin: 0.25rem 0;">
+      {{ total_students }}
+    </div>
+    <div style="font-size: 0.78rem; color: var(--success-text); font-weight: 600;">
+      Registered Candidate Accounts
+    </div>
+  </div>
+
+  <!-- Completed Assessments -->
+  <div class="card" style="border-left: 3px solid var(--success);">
+    <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+      Completed Assessments
+    </div>
+    <div style="font-size: 2.2rem; font-weight: 800; color: var(--text-primary); margin: 0.25rem 0;">
+      {{ completed_assessments }}
+    </div>
+    <div style="font-size: 0.78rem; color: var(--text-muted);">
+      Adaptive Aptitude Submissions
+    </div>
+  </div>
+
+  <!-- Average Readiness Score -->
+  <div class="card" style="border-left: 3px solid var(--primary);">
+    <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+      Avg. Readiness Score
+    </div>
+    <div style="font-size: 2.2rem; font-weight: 800; color: var(--primary); margin: 0.25rem 0;">
+      {{ avg_readiness }}%
+    </div>
+    <div style="font-size: 0.78rem; color: var(--text-muted);">
+      Cohort Benchmark Average
+    </div>
+  </div>
+
+  <!-- Assessment Completion Rate -->
+  <div class="card" style="border-left: 3px solid var(--warning);">
+    <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); letter-spacing: 0.05em;">
+      Completion Rate
+    </div>
+    <div style="font-size: 2.2rem; font-weight: 800; color: var(--warning-text); margin: 0.25rem 0;">
+      {{ completion_rate }}%
+    </div>
+    <div style="font-size: 0.78rem; color: var(--text-muted);">
+      Students with Completed Tests
+    </div>
+  </div>
+</div>
+
+<!-- POPULAR CAREERS & RECENT ACTIVITIES (SPLIT 2 COLUMNS) -->
+<div class="grid-2" style="margin-bottom: 2rem;">
+  <!-- POPULAR CAREERS -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <span class="badge badge-indigo">Career Demand</span>
+        <h2 class="card-title" style="margin-top: 0.35rem;">Popular Careers & Disciplines</h2>
+      </div>
+      <a href="{{ url_for('admin.manage_branches') }}" class="btn btn-outline btn-sm">View Catalog</a>
+    </div>
+    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1.25rem;">
+      Distribution of student career match alignments across disciplines:
+    </p>
+
+    <div style="display: flex; flex-direction: column; gap: 1rem;">
+      {% for career in popular_careers %}
+        <div>
+          <div style="display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; margin-bottom: 0.35rem;">
+            <div>
+              <strong style="color: var(--text-primary);">{{ career.name }}</strong>
+              <span class="badge badge-secondary" style="font-size: 0.7rem; margin-left: 0.35rem;">{{ career.code }}</span>
+            </div>
+            <span style="font-weight: 700; color: var(--primary);">{{ career.percentage }}%</span>
+          </div>
+          <div class="progress-bar-container" style="height: 6px;">
+            <div class="progress-bar-fill" style="width: {{ career.percentage }}%;"></div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- RECENT ACTIVITIES -->
+  <div class="card">
+    <div class="card-header">
+      <div>
+        <span class="badge badge-secondary">Telemetry</span>
+        <h2 class="card-title" style="margin-top: 0.35rem;">Recent Platform Activities</h2>
+      </div>
+      <span style="font-size: 0.75rem; color: var(--text-muted);">Real-time ActivityLogs</span>
+    </div>
+
+    <ul class="activity-feed">
+      {% for act in recent_activities %}
+        <li class="activity-item">
+          <div class="activity-icon-badge">
+            {% if 'Assessment' in act.action %}🧠
+            {% elif 'Recommendation' in act.action %}🎯
+            {% elif 'PDF' in act.action %}📥
+            {% elif 'Roadmap' in act.action %}🗺️
+            {% elif 'Login' in act.action %}🔑
+            {% else %}⚡{% endif %}
+          </div>
+          <div class="activity-details">
+            <div class="activity-action">{{ act.action }}</div>
+            <div class="activity-desc">{{ act.details or 'Event recorded.' }}</div>
+          </div>
+          <div class="activity-time">
+            {{ act.created_at.strftime('%b %d, %H:%M') if act.created_at else 'Recent' }}
+          </div>
+        </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<!-- MANAGE SECTIONS QUICK GRID -->
+<div class="grid-4">
+  <a href="{{ url_for('admin.manage_users') }}" class="card" style="text-decoration: none; border-top: 3px solid var(--primary);">
+    <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">👥</div>
+    <h3 class="card-title" style="font-size: 1.05rem; margin-bottom: 0.25rem;">Manage Users →</h3>
+    <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+      View student roster, academic profiles, target careers, and account status.
+    </p>
+  </a>
+
+  <a href="{{ url_for('admin.manage_questions') }}" class="card" style="text-decoration: none; border-top: 3px solid var(--primary);">
+    <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">❓</div>
+    <h3 class="card-title" style="font-size: 1.05rem; margin-bottom: 0.25rem;">Question Bank ({{ total_questions }}) →</h3>
+    <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+      Add, edit, or toggle questions across Numerical, Logical, and Problem Solving CAT categories.
+    </p>
+  </a>
+
+  <a href="{{ url_for('admin.manage_branches') }}" class="card" style="text-decoration: none; border-top: 3px solid var(--primary);">
+    <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">📚</div>
+    <h3 class="card-title" style="font-size: 1.05rem; margin-bottom: 0.25rem;">Career Curriculum Data →</h3>
+    <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+      Review 10 engineering disciplines, specialization tracks, and core subject mappings.
+    </p>
+  </a>
+
+  <a href="{{ url_for('admin.manage_weights') }}" class="card" style="text-decoration: none; border-top: 3px solid var(--primary);">
+    <div style="font-size: 1.5rem; margin-bottom: 0.5rem;">⚙️</div>
+    <h3 class="card-title" style="font-size: 1.05rem; margin-bottom: 0.25rem;">Scoring & Settings →</h3>
+    <p style="font-size: 0.8rem; color: var(--text-muted); line-height: 1.4;">
+      Configure transparent baseline weights for academic, aptitude, domain, and interest components.
+    </p>
+  </a>
+</div>
+{% endblock %}

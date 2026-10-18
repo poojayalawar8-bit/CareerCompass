@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block title %}Explore Engineering Branches - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2.5rem; text-align: center; max-width: 800px; margin-left: auto; margin-right: auto;">
+  <span class="badge" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Engineering Directory</span>
+  <h1 style="font-size: 2.3rem; font-weight: 800; color: #0f172a; margin-top: 0.5rem; margin-bottom: 0.75rem;">
+    Explore All 10 Engineering Branches
+  </h1>
+  <p style="color: #64748b; font-size: 1.05rem;">
+    Understand core curricula, demanded industry skills, beginner-friendly starter projects, and high-impact career pathways for each discipline.
+  </p>
+</div>
+
+
+<div class="grid-2">
+  {% for b in branches %}
+    <div class="card" style="display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span class="badge badge-cyan" style="font-size: 0.85rem; padding: 0.35rem 0.75rem;">{{ b.code }}</span>
+        <span style="font-size: 0.82rem; color: var(--text-muted);">{{ b.category }}</span>
+      </div>
+
+      <h2 class="card-title" style="font-size: 1.35rem; margin-bottom: 0.5rem;">{{ b.name }}</h2>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+        {{ b.description }}
+      </p>
+
+      <div style="margin-bottom: 1rem;">
+        <div style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
+          Core Subjects
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.35rem;">
+          {% for sub in b.get_subjects()[:4] %}
+            <span style="background: rgba(255,255,255,0.05); font-size: 0.78rem; padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); color: var(--text-secondary);">
+              {{ sub }}
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="margin-top: auto; padding-top: 1rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.8rem; color: var(--accent-indigo);">
+          {{ b.get_careers()|length }} Career Pathways
+        </span>
+        <a href="{{ url_for('public.branch_detail', branch_code=b.code) }}" class="btn btn-secondary btn-sm">
+          View In-Depth Profile →
+        </a>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

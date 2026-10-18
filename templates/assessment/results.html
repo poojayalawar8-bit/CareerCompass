@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Assessment Results & Cognitive Profile - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="max-width: 960px; margin: 1rem auto;">
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1.25rem;">
+    ← Back to Dashboard
+  </a>
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 2rem;">
+    <div>
+      <span class="badge" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Assessments Complete</span>
+      <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-top: 0.35rem; margin-bottom: 0.5rem;">
+        Assessment Results & Cognitive Profile
+      </h1>
+      <p style="color: #64748b; font-size: 0.95rem;">
+        Review your cognitive aptitude radar, engineering domain scores, and interest alignment.
+      </p>
+    </div>
+
+    <form method="POST" action="{{ url_for('recommendation.generate') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary btn-lg" style="box-shadow: 0 4px 12px rgba(37,99,235,0.25);">
+        🎯 Generate Career Matches →
+      </button>
+    </form>
+  </div>
+
+
+  <div class="grid-2" style="margin-bottom: 2rem;">
+    <!-- Cognitive Aptitude Radar Chart -->
+    <div class="card" style="display: flex; flex-direction: column;">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size: 1.15rem;">Cognitive Aptitude Radar</h2>
+        {% if aptitude %}
+          <span class="badge badge-indigo">Overall: {{ aptitude.overall_score }}/100</span>
+        {% endif %}
+      </div>
+
+      <div style="flex: 1; min-height: 280px; position: relative;">
+        <canvas id="aptitudeRadarChart"></canvas>
+      </div>
+
+      {% if aptitude %}
+        <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 1rem; text-align: center;">
+          {{ aptitude.summary_text }}
+        </div>
+      {% else %}
+        <div style="text-align: center; padding: 2rem 0; color: var(--text-muted);">
+          Aptitude test not completed yet. <a href="{{ url_for('assessment.aptitude_view') }}">Take Adaptive Test →</a>
+        </div>
+      {% endif %}
+    </div>
+
+    <!-- Domain Assessment Results -->
+    <div class="card" style="display: flex; flex-direction: column;">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size: 1.15rem;">Engineering Domain Alignment</h2>
+        {% if domain %}
+          <span class="badge badge-cyan">Top: {{ domain.primary_domain_interest }}</span>
+        {% endif %}
+      </div>
+
+      {% if domain %}
+        <div style="display: flex; flex-direction: column; gap: 0.75rem; flex: 1;">
+          {% for code, score in domain.get_domain_scores().items() %}
+            <div>
+              <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 0.25rem;">
+                <span style="font-weight: 600; color: #ffffff;">{{ code }}</span>
+                <span style="color: #67e8f9;">{{ score }}/100</span>
+              </div>
+              <div class="progress-bar-container" style="height: 6px; margin: 0;">
+                <div class="progress-bar-fill" style="width: {{ score }}%; background: var(--gradient-cyan);"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div style="text-align: center; padding: 2rem 0; color: var(--text-muted);">
+          Domain assessment not completed yet. <a href="{{ url_for('assessment.domain_view') }}">Take Domain Test →</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Interest Profile Breakdown -->
+  {% if interest %}
+    <div class="card" style="margin-bottom: 2rem;">
+      <div class="card-header">
+        <h2 class="card-title" style="font-size: 1.15rem;">Interest Profile Summary</h2>
+        <span class="badge badge-emerald">Personal Enthusiasm</span>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); margin-bottom: 1.25rem;">
+        {{ interest.summary_notes }}
+      </p>
+
+      <div class="grid-3">
+        {% for cat_id, rating in interest.get_ratings().items() %}
+          <div style="background: rgba(255,255,255,0.02); padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 0.85rem; color: var(--text-secondary);">{{ cat_id.replace('_', ' ').title() }}</span>
+            <span class="badge badge-indigo">{{ rating }} / 5</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  {% endif %}
+
+  <!-- Bottom CTA -->
+  <div style="background: var(--bg-surface); padding: 2rem; border-radius: var(--radius-lg); border: 1px solid var(--border-glow); text-align: center;">
+    <h3 style="font-size: 1.3rem; font-weight: 700; margin-bottom: 0.5rem;">Generate Your Guidance Report</h3>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; max-width: 600px; margin: 0 auto 1.5rem;">
+      Our AI engine synthesizes these multi-source assessments with your academic profile to generate explainable recommendations.
+    </p>
+    <form method="POST" action="{{ url_for('recommendation.generate') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button type="submit" class="btn btn-primary btn-lg">
+        Generate AI Engineering Recommendations →
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if aptitude %}
+<script>
+document.addEventListener("DOMContentLoaded", function() {
+  const ctx = document.getElementById("aptitudeRadarChart").getContext("2d");
+  const catScores = {{ aptitude.get_category_scores()|tojson }};
+  
+  const labels = Object.keys(catScores).map(k => k.replace("_", " ").toUpperCase());
+  const dataValues = Object.values(catScores);
+
+  new Chart(ctx, {
+    type: 'radar',
+    data: {
+      labels: labels,
+      datasets: [{
+        label: 'Cognitive Score (0-100)',
+        data: dataValues,
+        backgroundColor: 'rgba(99, 102, 241, 0.25)',
+        borderColor: '#6366f1',
+        pointBackgroundColor: '#8b5cf6',
+        pointBorderColor: '#fff',
+        pointHoverBackgroundColor: '#fff',
+        pointHoverBorderColor: '#8b5cf6'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      scales: {
+        r: {
+          angleLines: { color: 'rgba(255, 255, 255, 0.1)' },
+          grid: { color: 'rgba(255, 255, 255, 0.08)' },
+          pointLabels: {
+            color: '#94a3b8',
+            font: { size: 10, family: 'Plus Jakarta Sans' }
+          },
+          ticks: {
+            backdropColor: 'transparent',
+            color: '#64748b',
+            min: 0,
+            max: 100,
+            stepSize: 20
+          }
+        }
+      },
+      plugins: {
+        legend: { display: false }
+      }
+    }
+  });
+});
+</script>
+{% endif %}
+{% endblock %}

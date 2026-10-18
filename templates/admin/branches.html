@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Branches & Specializations - CareerCompass Admin{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom: 2rem;">
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1.25rem;">
+    ← Back to Admin Console
+  </a>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <span class="badge badge-indigo">Catalog Management</span>
+      <h1 style="font-size: 2.2rem; font-weight: 800; margin-top: 0.25rem;">Branches & Specializations</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        Configurable academic catalog of 10 primary disciplines and 11 university specialization tracks.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- 10 Primary Engineering Branches -->
+<div class="card" style="padding: 0; overflow: hidden; margin-bottom: 2.5rem;">
+  <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+    <h2 class="card-title" style="font-size: 1.2rem;">Primary Engineering Branches ({{ branches|length }})</h2>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table" style="margin: 0;">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Discipline Name</th>
+          <th>Category</th>
+          <th>Core Subjects</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for b in branches %}
+          <tr>
+            <td><span class="badge badge-cyan">{{ b.code }}</span></td>
+            <td style="color: #ffffff; font-weight: 700;">{{ b.name }}</td>
+            <td><span class="badge badge-indigo">{{ b.category }}</span></td>
+            <td style="font-size: 0.82rem; color: var(--text-secondary);">
+              {{ b.get_subjects()[:3]|join(', ') }}
+            </td>
+            <td><span class="badge badge-emerald">Active</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- 11 CSE Specializations -->
+<div class="card" style="padding: 0; overflow: hidden;">
+  <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+    <h2 class="card-title" style="font-size: 1.2rem;">CSE Specializations & Concentrations ({{ specializations|length }})</h2>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table" style="margin: 0;">
+      <thead>
+        <tr>
+          <th>Code</th>
+          <th>Specialization Name</th>
+          <th>Degree Type</th>
+          <th>Key Skills</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in specializations %}
+          <tr>
+            <td><span class="badge badge-indigo">{{ s.code }}</span></td>
+            <td style="color: #ffffff; font-weight: 700;">{{ s.name }}</td>
+            <td><span class="badge badge-emerald">{{ s.degree_type }}</span></td>
+            <td style="font-size: 0.82rem; color: var(--text-secondary);">
+              {{ s.get_skills()[:3]|join(', ') }}
+            </td>
+            <td><span class="badge badge-emerald">Active</span></td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

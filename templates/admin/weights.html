@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Configure Scoring Weights - CareerCompass Admin{% endblock %}
+
+{% block content %}
+
+<div style="max-width: 600px; margin: 1.5rem auto;">
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1.25rem;">
+    ← Back to Admin Console
+  </a>
+
+  <div class="card" style="box-shadow: var(--shadow-glow);">
+    <div style="margin-bottom: 1.5rem;">
+      <span class="badge badge-indigo">Scoring Formula Tuning</span>
+      <h1 class="card-title" style="font-size: 1.55rem; margin-top: 0.35rem;">Configure Component Weights</h1>
+      <p class="card-subtitle">
+        Adjust the proportional influence of each dimension in the transparent recommendation baseline.
+      </p>
+    </div>
+
+    <div style="background: rgba(245, 158, 11, 0.08); border: 1px solid rgba(245, 158, 11, 0.25); padding: 0.85rem; border-radius: var(--radius-md); font-size: 0.82rem; color: #fde68a; margin-bottom: 1.5rem;">
+      ⚖️ <strong>Mathematical Constraint:</strong> The sum of all four weights must equal exactly <strong>1.00 (100%)</strong>.
+    </div>
+
+    <form method="POST" action="{{ url_for('admin.manage_weights') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group">
+        <label class="form-label" for="weight_academic">Academic Analysis Weight (0.0 to 1.0)</label>
+        <input type="number" step="0.01" min="0" max="1" id="weight_academic" name="weight_academic" class="form-control" value="{{ weights['academic'] }}" required>
+        <div class="form-hint">Default: 0.25 (25%)</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="weight_aptitude">General Aptitude (CAT) Weight (0.0 to 1.0)</label>
+        <input type="number" step="0.01" min="0" max="1" id="weight_aptitude" name="weight_aptitude" class="form-control" value="{{ weights['aptitude'] }}" required>
+        <div class="form-hint">Default: 0.30 (30%)</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="weight_domain">Domain-Specific Assessment Weight (0.0 to 1.0)</label>
+        <input type="number" step="0.01" min="0" max="1" id="weight_domain" name="weight_domain" class="form-control" value="{{ weights['domain'] }}" required>
+        <div class="form-hint">Default: 0.25 (25%)</div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="weight_interest">Interest & Preference Profiling Weight (0.0 to 1.0)</label>
+        <input type="number" step="0.01" min="0" max="1" id="weight_interest" name="weight_interest" class="form-control" value="{{ weights['interest'] }}" required>
+        <div class="form-hint">Default: 0.20 (20%)</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1rem;">
+        Save & Rebalance Scoring Weights →
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}

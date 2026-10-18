@@ -1,0 +1,173 @@
+{% extends "base.html" %}
+
+{% block title %}Skill Gap Analysis - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="max-width: 1040px; margin: 1rem auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.25rem;">
+    <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline btn-sm">
+      ← Back to Dashboard
+    </a>
+    <div style="display: flex; gap: 0.5rem;">
+      <a href="{{ url_for('recommendation.view_report') }}" class="btn btn-secondary btn-sm">
+        🎯 Career Match Report
+      </a>
+      <a href="{{ url_for('recommendation.view_roadmap') }}" class="btn btn-primary btn-sm">
+        🗺️ Open Learning Plan
+      </a>
+    </div>
+  </div>
+
+  <!-- Header Banner with Readiness Score -->
+  <div class="card" style="margin-bottom: 2rem; border-left: 4px solid var(--primary);">
+    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+          <span class="badge badge-indigo">Competency Evaluation</span>
+          <span class="badge badge-emerald">{{ target_branch.name if target_branch else 'Software & Computing' }}</span>
+        </div>
+        <h1 style="font-size: 2.1rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.25rem;">
+          Skill Gap Analysis
+        </h1>
+        <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+          Compare your current technical competencies against industry requirements and bridge the gaps with targeted milestones.
+        </p>
+      </div>
+
+      <div style="text-align: right; background: var(--bg-subtle); padding: 0.85rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted);">Career Readiness</div>
+        <div style="font-size: 2.1rem; font-weight: 800; color: var(--primary);">{{ skill_data.readiness_score }}%</div>
+        <div style="font-size: 0.72rem; color: var(--text-muted);">Role Competency Score</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 1. CURRENT SKILLS (WITH PROGRESS TRACKING) -->
+  <section style="margin-bottom: 2rem;">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-emerald">Acquired Competencies</span>
+          <h2 class="card-title" style="margin-top: 0.35rem;">Current Skills & Proficiency Tracking</h2>
+        </div>
+        <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('add-skill-form').style.display = document.getElementById('add-skill-form').style.display === 'none' ? 'block' : 'none';">
+          + Add / Update Skill
+        </button>
+      </div>
+
+      <!-- Add/Update Skill Form (Toggleable) -->
+      <div id="add-skill-form" style="display: none; background: var(--bg-subtle); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.5rem; border: 1px solid var(--border-subtle);">
+        <h4 style="font-size: 0.95rem; font-weight: 700; margin-bottom: 0.75rem; color: var(--text-primary);">Update Skill Competency</h4>
+        <form method="POST" action="{{ url_for('recommendation.update_skill') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div style="display: grid; grid-template-columns: 2fr 1fr 1fr auto; gap: 0.75rem; align-items: flex-end;">
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="skill_name">Skill Name</label>
+              <input type="text" id="skill_name" name="skill_name" class="form-control" placeholder="e.g. Docker, React, Machine Learning" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="proficiency">Proficiency (%)</label>
+              <input type="number" id="proficiency" name="proficiency" min="0" max="100" class="form-control" value="60" required>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+              <label class="form-label" for="target">Target (%)</label>
+              <input type="number" id="target" name="target" min="0" max="100" class="form-control" value="85" required>
+            </div>
+            <div>
+              <button type="submit" class="btn btn-primary btn-sm" style="height: 38px;">Save Skill</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Skills Progress List -->
+      <div style="display: flex; flex-direction: column; gap: 1rem;">
+        {% for sk in skill_data.current %}
+          <div style="background: var(--bg-subtle); padding: 1rem 1.25rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+              <div style="display: flex; align-items: center; gap: 0.6rem;">
+                <strong style="font-size: 1rem; color: var(--text-primary);">{{ sk.name }}</strong>
+                {% if sk.verified %}
+                  <span class="badge badge-emerald" style="font-size: 0.72rem;">✓ Verified Benchmark</span>
+                {% else %}
+                  <span class="badge badge-secondary" style="font-size: 0.72rem;">Self-Reported</span>
+                {% endif %}
+              </div>
+              <div style="font-size: 0.85rem; color: var(--text-muted);">
+                Current: <strong style="color: var(--primary);">{{ sk.level }}%</strong> | Target: <strong>{{ sk.target }}%</strong>
+              </div>
+            </div>
+
+            <div class="progress-bar-container" style="height: 8px;">
+              <div class="progress-bar-fill {% if sk.level >= 75 %}success{% elif sk.level >= 50 %}{% else %}warning{% endif %}" style="width: {{ sk.level }}%;"></div>
+            </div>
+
+            {% if sk.gap > 0 %}
+              <div style="font-size: 0.75rem; color: var(--warning-text); margin-top: 0.35rem;">
+                ⚡ Competency Gap: {{ sk.gap }}% remaining to reach industry target proficiency.
+              </div>
+            {% endif %}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MISSING SKILLS & 3. RECOMMENDED SKILLS (SPLIT 2 COLUMNS) -->
+  <section class="grid-2" style="margin-bottom: 2.5rem;">
+    <!-- MISSING SKILLS -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-amber">Gap Matrix</span>
+          <h3 class="card-title" style="margin-top: 0.35rem;">Missing High-Priority Skills</h3>
+        </div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Essential capabilities expected by tech recruiters that are not yet verified in your profile:
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        {% for ms in skill_data.missing %}
+          <div style="background: var(--bg-subtle); padding: 0.85rem 1rem; border-radius: var(--radius-md); border-left: 3px solid var(--warning);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+              <strong style="font-size: 0.92rem; color: var(--text-primary);">{{ ms.name }}</strong>
+              <span class="badge badge-amber">{{ ms.importance }}</span>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">
+              Recommended Effort: {{ ms.estimated_hours }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- RECOMMENDED SKILLS -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-indigo">Career Accelerators</span>
+          <h3 class="card-title" style="margin-top: 0.35rem;">Recommended Advanced Skills</h3>
+        </div>
+      </div>
+      <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 1rem;">
+        Specialized capabilities that elevate you above entry-level candidate cohorts:
+      </p>
+
+      <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+        {% for rs in skill_data.recommended %}
+          <div style="background: var(--bg-subtle); padding: 0.85rem 1rem; border-radius: var(--radius-md); border-left: 3px solid var(--primary);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.25rem;">
+              <strong style="font-size: 0.92rem; color: var(--text-primary);">{{ rs.name }}</strong>
+              <span class="badge badge-indigo">{{ rs.importance }}</span>
+            </div>
+            <div style="font-size: 0.78rem; color: var(--text-muted);">
+              Recommended for: {{ rs.recommended_for }}
+            </div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block title %}Privacy Policy & Student Data Protection - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="max-width: 860px; margin: 0 auto;">
+  <div style="text-align: center; margin-bottom: 2.5rem;">
+    <span class="badge" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Data Protection & Privacy</span>
+    <h1 style="font-size: 2.2rem; font-weight: 800; color: #0f172a; margin-top: 0.5rem; margin-bottom: 0.75rem;">
+      Student Privacy Policy & Data Retention Notice
+    </h1>
+    <p style="color: #64748b; font-size: 0.95rem;">
+      Compliance with Digital Personal Data Protection (DPDP) and GDPR principles for student records.
+    </p>
+  </div>
+
+
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <h2 class="card-title" style="margin-bottom: 0.75rem;">1. What Information We Collect</h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 0.75rem;">
+      We practice strict <strong>Data Minimization</strong>. We collect exclusively what is required to compute valid engineering branch guidance:
+    </p>
+    <ul style="color: var(--text-secondary); font-size: 0.88rem; margin-left: 1.5rem; line-height: 1.6;">
+      <li>Preferred Display Name and Email Address (for authentication and identification).</li>
+      <li>Class 10 overall percentage and Class 12 subject marks (Math, Physics, Chemistry, Biology, CS).</li>
+      <li>Adaptive aptitude question responses, response timestamps, and domain assessment answers.</li>
+      <li>Stated interest ratings and workplace preferences.</li>
+    </ul>
+    <p style="color: var(--text-muted); font-size: 0.85rem; margin-top: 0.75rem;">
+      <strong>We NEVER collect:</strong> Government identity numbers (Aadhaar/SSN), financial data, biometric fingerprints, or location coordinates.
+    </p>
+  </div>
+
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <h2 class="card-title" style="margin-bottom: 0.75rem;">2. How Confidential Data is Protected</h2>
+    <ul style="color: var(--text-secondary); font-size: 0.88rem; margin-left: 1.5rem; line-height: 1.6;">
+      <li><strong>Field-Level Encryption at Rest:</strong> Sensitive marks are encrypted with authenticated AES-256-GCM.</li>
+      <li><strong>In-Transit Security:</strong> Encrypted communication over HTTPS/TLS with secure HTTPOnly cookies.</li>
+      <li><strong>Identity Separation:</strong> Machine Learning training and inference models run exclusively on pseudonymous IDs (e.g. <code>b4a81d...</code>), never real student names or emails.</li>
+      <li><strong>Strict Access Isolation:</strong> Cross-student IDOR checks prevent any unauthorized access to another candidate's marks or reports.</li>
+    </ul>
+  </div>
+
+  <div class="card" style="margin-bottom: 1.5rem;">
+    <h2 class="card-title" style="margin-bottom: 0.75rem;">3. Data Retention and Deletion Rights</h2>
+    <p style="color: var(--text-secondary); font-size: 0.9rem; line-height: 1.6; margin-bottom: 0.75rem;">
+      Students maintain complete control over their records at all times through their <strong>Privacy Settings</strong>:
+    </p>
+    <ul style="color: var(--text-secondary); font-size: 0.88rem; margin-left: 1.5rem; line-height: 1.6;">
+      <li><strong>Data Portability:</strong> Export all stored profile, academic, and recommendation records in machine-readable JSON format at any time.</li>
+      <li><strong>Assessment Reset:</strong> Delete all past test attempts, answers, and recommendation reports while keeping your login active.</li>
+      <li><strong>Right to be Forgotten (Account Purge):</strong> Submit an immediate account deletion request. Upon execution, all user credentials, profiles, academic records, roadmaps, and audit traces are permanently and irreversibly purged.</li>
+      <li><strong>Default Retention Period:</strong> Inactive accounts without assessment activity are scheduled for automated expiration after 365 days.</li>
+    </ul>
+  </div>
+</div>
+{% endblock %}

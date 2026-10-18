@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+
+{% block title %}Sign In - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="max-width: 440px; margin: 2.5rem auto;">
+  <div class="card" style="padding: 2rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+    <div style="text-align: center; margin-bottom: 1.75rem;">
+      <div style="margin: 0 auto 0.75rem; width: 48px; height: 48px; border-radius: 10px; background: #eff6ff; color: #2563eb; display: flex; align-items: center; justify-content: center; font-size: 1.3rem;">🔒</div>
+      <h1 class="card-title" style="font-size: 1.5rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem;">Welcome Back</h1>
+      <p class="card-subtitle" style="font-size: 0.9rem; color: #64748b;">Sign in with your student or administrative credentials</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.login', next=request.args.get('next')) }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" for="email" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="student@example.com" required autocomplete="email" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.4rem;">
+          <label class="form-label" for="password" style="font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0;">Password</label>
+          <a href="{{ url_for('auth.forgot_password') }}" style="font-size: 0.8rem; color: #2563eb; text-decoration: none;">Forgot password?</a>
+        </div>
+        <input type="password" id="password" name="password" class="form-control" placeholder="••••••••••••" required autocomplete="current-password" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+      </div>
+
+      <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 1.5rem; font-size: 0.8rem; color: #64748b;">
+        🛡️ Protected by rate-limiting (5 max attempts) and secure lockout safeguards.
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.8rem; font-size: 1rem; font-weight: 600; border-radius: 8px;">
+        Sign In Securely →
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.88rem; color: #64748b;">
+      New to CareerCompass? <a href="{{ url_for('auth.register') }}" style="font-weight: 600; color: #2563eb; text-decoration: none;">Create Student Account</a>
+    </div>
+
+    <!-- Quick Demo Logins Helper -->
+    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 1px solid #e2e8f0; font-size: 0.8rem; color: #64748b; line-height: 1.6;">
+      <strong style="color: #334155;">Demo Credentials:</strong><br>
+      • Student: <code>student.cs@edupath.local</code> / <code>StudentPass#2026</code><br>
+      • Administrator: <code>admin@edupath.local</code> / <code>AdminSecure#2026</code>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

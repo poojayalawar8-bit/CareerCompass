@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block title %}CSRF Token Validation Failed{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 3rem auto; text-align: center;">
+  <div class="card" style="padding: 3rem 2rem; border-color: rgba(244,63,94,0.3);">
+    <div style="font-size: 3rem; margin-bottom: 1rem;">🛡️</div>
+    <h1 class="card-title" style="font-size: 1.8rem; color: #fda4af; margin-bottom: 0.5rem;">Security Token Invalid</h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem; line-height: 1.6;">
+      Cross-Site Request Forgery (CSRF) protection blocked this submission because your security session token expired or was missing.
+    </p>
+    <div style="background: rgba(0,0,0,0.3); padding: 0.65rem; border-radius: var(--radius-sm); font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+      Reason: {{ reason or 'Session token expired or missing' }}
+    </div>
+    <a href="javascript:history.back()" class="btn btn-outline" style="margin-right: 0.5rem;">← Go Back & Refresh</a>
+    <a href="{{ url_for('public.index') }}" class="btn btn-primary">Home</a>
+  </div>
+</div>
+{% endblock %}

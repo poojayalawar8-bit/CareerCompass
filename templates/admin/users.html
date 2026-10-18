@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Students - CareerCompass Admin{% endblock %}
+
+{% block content %}
+<div style="max-width: 1040px; margin: 1rem auto;">
+  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+    <div>
+      <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 0.5rem;">
+        ← Back to Admin Console
+      </a>
+      <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-primary); margin: 0;">
+        Registered Student Candidates
+      </h1>
+      <p style="color: var(--text-muted); font-size: 0.88rem; margin-top: 0.25rem;">
+        Directory of enrolled candidates, profile progress, and target career focuses.
+      </p>
+    </div>
+
+    <span class="badge badge-indigo" style="font-size: 0.85rem; padding: 0.4rem 0.85rem;">
+      Total Students: {{ students|length }}
+    </span>
+  </div>
+
+  <div class="card" style="padding: 0; overflow: hidden;">
+    <div class="table-responsive">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>Student Name</th>
+            <th>Email Address</th>
+            <th>Target Career Focus</th>
+            <th>Board</th>
+            <th>Profile Completion</th>
+            <th>Registered</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for student in students %}
+            {% set prof = student.profile %}
+            <tr>
+              <td>
+                <strong style="color: var(--text-primary);">
+                  {{ prof.display_name if prof else 'Student ' ~ student.id }}
+                </strong>
+                <div style="font-size: 0.72rem; color: var(--text-subtle);">ID: {{ student.pseudonym_id[:8] }}</div>
+              </td>
+              <td>{{ student.email }}</td>
+              <td>
+                <span class="badge badge-cyan">
+                  {{ prof.target_career if (prof and prof.target_career) else 'AI Engineer' }}
+                </span>
+              </td>
+              <td>{{ prof.school_board if prof else 'CBSE' }}</td>
+              <td>
+                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                  <div class="progress-bar-container" style="width: 70px; height: 6px; margin: 0;">
+                    <div class="progress-bar-fill" style="width: {{ prof.completion_pct if prof else 20 }}%;"></div>
+                  </div>
+                  <span style="font-size: 0.78rem; font-weight: 700; color: var(--primary);">
+                    {{ prof.completion_pct if prof else 20 }}%
+                  </span>
+                </div>
+              </td>
+              <td>
+                {{ student.created_at.strftime('%b %d, %Y') if student.created_at else 'Recent' }}
+              </td>
+              <td>
+                {% if student.is_active %}
+                  <span class="badge badge-emerald">Active</span>
+                {% else %}
+                  <span class="badge badge-rose">Disabled</span>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

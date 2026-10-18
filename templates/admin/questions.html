@@ -1,0 +1,157 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Question Bank - CareerCompass Admin{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom: 2rem;">
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1.25rem;">
+    ← Back to Admin Console
+  </a>
+
+  <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <span class="badge badge-indigo">Question Management</span>
+      <h1 style="font-size: 2.2rem; font-weight: 800; margin-top: 0.25rem;">Adaptive Question Bank</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        Questions used by the Computerized Adaptive Testing (CAT) aptitude engine.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Add Question Form Card -->
+<div class="card" style="margin-bottom: 2.5rem;">
+  <h2 class="card-title" style="margin-bottom: 1rem;">Add New Adaptive Question</h2>
+  
+  <form method="POST" action="{{ url_for('admin.manage_questions') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <input type="hidden" name="action" value="add_question">
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" for="category">Cognitive Category</label>
+        <select id="category" name="category" class="form-control">
+          <option value="numerical">Numerical Reasoning</option>
+          <option value="logical">Logical Reasoning</option>
+          <option value="analytical">Analytical Reasoning</option>
+          <option value="pattern">Pattern Recognition</option>
+          <option value="spatial">Spatial Visualization</option>
+          <option value="problem_solving">Problem Solving</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="difficulty">Difficulty Level (CAT Scaling)</label>
+        <select id="difficulty" name="difficulty" class="form-control">
+          <option value="1">Level 1: Foundational (Weight 1.0)</option>
+          <option value="2" selected>Level 2: Moderate (Weight 1.5)</option>
+          <option value="3">Level 3: Advanced (Weight 2.0)</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" for="question_text">Question Text</label>
+      <textarea id="question_text" name="question_text" class="form-control" rows="2" placeholder="State the question clearly..." required></textarea>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" for="opt_a">Option A</label>
+        <input type="text" id="opt_a" name="opt_a" class="form-control" required placeholder="Option A text">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="opt_b">Option B</label>
+        <input type="text" id="opt_b" name="opt_b" class="form-control" required placeholder="Option B text">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="opt_c">Option C</label>
+        <input type="text" id="opt_c" name="opt_c" class="form-control" required placeholder="Option C text">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="opt_d">Option D</label>
+        <input type="text" id="opt_d" name="opt_d" class="form-control" required placeholder="Option D text">
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="form-group">
+        <label class="form-label" for="correct_answer">Correct Answer (Must match option exactly)</label>
+        <input type="text" id="correct_answer" name="correct_answer" class="form-control" required placeholder="Exact matching option text">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="explanation">Educational Explanation</label>
+        <input type="text" id="explanation" name="explanation" class="form-control" required placeholder="Why is this answer correct?">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn-primary btn-sm">Add Question to Bank</button>
+  </form>
+</div>
+
+<!-- Questions Bank Table -->
+<div class="card" style="padding: 0; overflow: hidden;">
+  <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+    <h2 class="card-title" style="font-size: 1.15rem;">Existing Questions ({{ questions|length }})</h2>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table" style="margin: 0;">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Category</th>
+          <th>Level</th>
+          <th>Question</th>
+          <th>Correct Answer</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for q in questions %}
+          <tr>
+            <td><strong>#{{ q.id }}</strong></td>
+            <td><span class="badge badge-indigo">{{ q.category.replace('_', ' ').title() }}</span></td>
+            <td>
+              {% if q.difficulty == 1 %}
+                <span class="badge badge-cyan">Level 1</span>
+              {% elif q.difficulty == 2 %}
+                <span class="badge badge-indigo">Level 2</span>
+              {% else %}
+                <span class="badge badge-amber">Level 3</span>
+              {% endif %}
+            </td>
+            <td style="max-width: 320px; color: var(--text-primary);">
+              {{ q.question_text[:85] }}...
+            </td>
+            <td style="color: #6ee7b7; font-weight: 600;">{{ q.correct_answer }}</td>
+            <td>
+              {% if q.is_active %}
+                <span class="badge badge-emerald">Active</span>
+              {% else %}
+                <span class="badge badge-rose">Disabled</span>
+              {% endif %}
+            </td>
+            <td>
+              <form method="POST" action="{{ url_for('admin.manage_questions') }}">
+                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                <input type="hidden" name="action" value="toggle_active">
+                <input type="hidden" name="question_id" value="{{ q.id }}">
+                <button type="submit" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.75rem;">
+                  {% if q.is_active %}Disable{% else %}Enable{% endif %}
+                </button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

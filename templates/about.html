@@ -1,0 +1,105 @@
+{% extends "base.html" %}
+
+{% block title %}System Architecture & Career Readiness Engine - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="max-width: 900px; margin: 0 auto;">
+  <div style="text-align: center; margin-bottom: 3rem;">
+    <span class="badge" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">System Architecture</span>
+    <h1 style="font-size: 2.3rem; font-weight: 800; color: #0f172a; margin-top: 0.5rem; margin-bottom: 0.75rem;">
+      Platform Architecture & Career Matching
+    </h1>
+    <p style="color: #64748b; font-size: 1.05rem;">
+      Transparent explainability, multi-layered security, and structured learning roadmaps built for student success.
+    </p>
+  </div>
+
+
+  <!-- Comparison of the Three Separate AI / Algorithmic Systems -->
+  <div class="card" style="margin-bottom: 2rem;">
+    <h2 class="card-title" style="margin-bottom: 1rem; color: #a5b4fc;">
+      Decoupled AI & Algorithmic Engines
+    </h2>
+    <p style="color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 1.5rem;">
+      To prevent conflict of interest and ensure auditability, the platform strictly separates educational recommendation from security monitoring:
+    </p>
+
+    <div style="display: flex; flex-direction: column; gap: 1.25rem;">
+      <div style="background: rgba(255,255,255,0.03); padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid var(--accent-indigo);">
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;">
+          1. The Transparent Recommendation Baseline Engine
+        </h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+          <strong>Function:</strong> Calculates deterministic branch suitability scores using configurable weights:
+          Academic (25%), Aptitude (30%), Domain (25%), and Interest (20%). Provides full mathematical attribution for why each score was produced.
+        </p>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.03); padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid var(--accent-cyan);">
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;">
+          2. The Engineering Recommendation Deep Neural Network (DNN)
+        </h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+          <strong>Function:</strong> A 3-layer Multi-Layer Perceptron (128 -> 64 -> 32) trained with Adam optimization and early stopping on 30 standardized features.
+          Operates exclusively on pseudonymized numeric vectors. If unavailable, the platform seamlessly continues using the transparent baseline.
+        </p>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.03); padding: 1.25rem; border-radius: var(--radius-md); border-left: 4px solid var(--accent-rose);">
+        <h3 style="font-size: 1.1rem; font-weight: 700; color: #ffffff; margin-bottom: 0.35rem;">
+          3. The Cybersecurity Anomaly Detector (Isolation Forest)
+        </h3>
+        <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+          <strong>Function:</strong> An unsupervised Isolation Forest model operating inside <code>security/anomaly_detector.py</code>.
+          Monitors security telemetry: burst failed logins, rapid bot-like test completions (&lt;2s/question), and IDOR probes.
+          <strong>Crucial Principle:</strong> Anomaly detection does NOT replace standard cryptographic controls (hashing, HTTPS, GCM encryption) and is never used to recommend engineering branches.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Security & Privacy Architecture -->
+  <div class="card" style="margin-bottom: 2rem;">
+    <h2 class="card-title" style="margin-bottom: 1rem;">Cybersecurity Controls Implemented</h2>
+    <div class="grid-2">
+      <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <strong style="color: #6ee7b7;">AES-256-GCM Field Encryption:</strong>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem;">
+          Class 10/12 confidential raw scores are encrypted at rest with 96-bit unique nonces, guaranteeing confidentiality and tamper-evidence.
+        </p>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <strong style="color: #67e8f9;">Bcrypt (Work Factor 12) & Rate Limiting:</strong>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem;">
+          Passwords hashed with high-cost salt. Brute-force protection locks accounts for 15 minutes after 5 failed attempts without leaking account existence.
+        </p>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <strong style="color: #fcd34d;">IDOR Prevention & Server RBAC:</strong>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem;">
+          Every database query checks student ownership. Cross-student data viewing attempts are blocked with 403 Forbidden and flagged in security audits.
+        </p>
+      </div>
+
+      <div style="background: rgba(255,255,255,0.02); padding: 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+        <strong style="color: #fda4af;">Zero PII in Machine Learning:</strong>
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-top: 0.35rem;">
+          Names, email addresses, and phone numbers are strictly stripped from all training data and inference inputs.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Educational Limitations Notice -->
+  <div class="card" style="border-color: rgba(245, 158, 11, 0.4); background: rgba(245, 158, 11, 0.05);">
+    <h3 class="card-title" style="color: #fcd34d; margin-bottom: 0.5rem;">Important Educational Limitations</h3>
+    <p style="font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6;">
+      This recommendation system provides exploratory educational guidance to help post-Class 12 students understand branch options.
+      Suitability scores <strong>do not guarantee</strong> university admission, institutional cutoffs, entrance exam percentiles,
+      or career placement success.
+    </p>
+  </div>
+</div>
+{% endblock %}

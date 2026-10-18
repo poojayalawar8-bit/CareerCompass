@@ -1,0 +1,232 @@
+{% extends "base.html" %}
+
+{% block title %}Security Audit & Telemetry Center - CareerCompass Admin{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom: 2rem;">
+  <a href="{{ url_for('admin.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1.25rem;">
+    ← Back to Admin Console
+  </a>
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.6rem; margin-bottom: 0.35rem;">
+        <span class="badge badge-cyan">Cybersecurity Module</span>
+        <span class="badge badge-emerald">Telemetry Active</span>
+      </div>
+      <h1 style="font-size: 2.2rem; font-weight: 800;">Security Telemetry & Anomaly Detection</h1>
+      <p style="color: var(--text-secondary); font-size: 0.95rem;">
+        Real-time audit event stream, Isolation Forest anomaly alerts, and model validation status.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- Security Telemetry Counters -->
+<div class="grid-4" style="margin-bottom: 2.5rem;">
+  <div class="card">
+    <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">
+      Total Logged Events
+    </div>
+    <div style="font-size: 2rem; font-weight: 800; color: #ffffff; margin: 0.35rem 0;">
+      {{ total_audits }}
+    </div>
+    <div style="font-size: 0.75rem; color: #a5b4fc;">Tamper-evident audit table</div>
+  </div>
+
+  <div class="card">
+    <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">
+      Failed Login Attempts
+    </div>
+    <div style="font-size: 2rem; font-weight: 800; color: {% if failed_logins > 10 %}#fda4af{% else %}#ffffff{% endif %}; margin: 0.35rem 0;">
+      {{ failed_logins }}
+    </div>
+    <div style="font-size: 0.75rem; color: #67e8f9;">Monitored with 15m lockout</div>
+  </div>
+
+  <div class="card">
+    <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">
+      IDOR Probes Blocked
+    </div>
+    <div style="font-size: 2rem; font-weight: 800; color: {% if idor_attempts > 0 %}#fcd34d{% else %}#ffffff{% endif %}; margin: 0.35rem 0;">
+      {{ idor_attempts }}
+    </div>
+    <div style="font-size: 0.75rem; color: #6ee7b7;">Server-side ownership verified</div>
+  </div>
+
+  <div class="card" style="border-color: {% if open_anomalies > 0 %}rgba(244,63,94,0.4){% else %}var(--border-subtle){% endif %};">
+    <div style="font-size: 0.8rem; text-transform: uppercase; color: var(--text-muted); font-weight: 700;">
+      Isolation Forest Alerts
+    </div>
+    <div style="font-size: 2rem; font-weight: 800; color: {% if open_anomalies > 0 %}#fda4af{% else %}#6ee7b7{% endif %}; margin: 0.35rem 0;">
+      {{ open_anomalies }}
+    </div>
+    <div style="font-size: 0.75rem; color: {% if open_anomalies > 0 %}#fda4af{% else %}#6ee7b7{% endif %};">
+      {% if open_anomalies > 0 %}Unreviewed Anomaly Detections{% else %}Baseline Normal{% endif %}
+    </div>
+  </div>
+</div>
+
+<!-- Isolation Forest Anomaly Alerts Table -->
+<div class="card" style="padding: 0; overflow: hidden; margin-bottom: 2.5rem; border-color: rgba(244, 63, 94, 0.25);">
+  <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h2 class="card-title" style="font-size: 1.15rem; color: #fda4af;">Anomaly Detection Alerts (Isolation Forest)</h2>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
+        Automated anomaly detection identifies burst logins, bot submission rates, and access pattern outliers.
+      </p>
+    </div>
+    <span class="badge badge-rose">{{ open_anomalies }} Open</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table" style="margin: 0;">
+      <thead>
+        <tr>
+          <th>Alert ID</th>
+          <th>Risk Score</th>
+          <th>Alert Type</th>
+          <th>Actor Pseudonym</th>
+          <th>Description & Root Cause</th>
+          <th>Recommended Action</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% if not alerts %}
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 2rem; color: var(--text-muted);">
+              Zero active anomaly alerts detected. Telemetry operating within normal baseline.
+            </td>
+          </tr>
+        {% endif %}
+
+        {% for a in alerts %}
+          <tr>
+            <td><strong>#{{ a.id }}</strong></td>
+            <td>
+              <span class="badge {% if a.risk_score >= 70 %}badge-rose{% elif a.risk_score >= 50 %}badge-amber{% else %}badge-cyan{% endif %}">
+                Risk: {{ a.risk_score }}
+              </span>
+            </td>
+            <td style="color: #ffffff; font-weight: 600;">{{ a.alert_type }}</td>
+            <td><code>{{ a.actor_pseudonym[:8] if a.actor_pseudonym else 'Anon' }}</code></td>
+            <td style="max-width: 250px; font-size: 0.82rem; color: var(--text-secondary);">
+              {{ a.description }}
+            </td>
+            <td style="max-width: 200px; font-size: 0.82rem; color: #67e8f9;">
+              {{ a.recommended_action }}
+            </td>
+            <td>
+              {% if a.status == 'open' %}
+                <span class="badge badge-rose">Open</span>
+              {% else %}
+                <span class="badge badge-emerald">{{ a.status|title }}</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if a.status == 'open' %}
+                <form method="POST" action="{{ url_for('security.resolve_alert', alert_id=a.id) }}">
+                  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                  <input type="hidden" name="status" value="reviewed">
+                  <button type="submit" class="btn btn-outline btn-sm" style="padding: 0.2rem 0.5rem; font-size: 0.72rem;">
+                    Acknowledge
+                  </button>
+                </form>
+              {% else %}
+                <span style="font-size: 0.75rem; color: var(--text-muted);">Resolved</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Active AI Model Validation & Evaluation Status -->
+{% if dnn_metadata %}
+  <div class="card" style="margin-bottom: 2.5rem; background: var(--bg-surface); border-color: var(--border-glow);">
+    <div class="card-header">
+      <h2 class="card-title" style="font-size: 1.15rem; color: #a5b4fc;">Active Recommendation Model Validation</h2>
+      <span class="badge badge-emerald">Artifact Verified</span>
+    </div>
+
+    <div class="grid-4" style="gap: 1rem; margin-bottom: 1rem;">
+      <div>
+        <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Model Architecture</span>
+        <div style="font-size: 0.92rem; font-weight: 700; color: #ffffff;">{{ dnn_metadata.get('architecture', 'MLP 128-64-32') }}</div>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Top-1 Accuracy</span>
+        <div style="font-size: 0.92rem; font-weight: 700; color: #6ee7b7;">{{ (dnn_metadata.get('top1_accuracy', 0) * 100)|round(2) }}%</div>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Top-3 Accuracy</span>
+        <div style="font-size: 0.92rem; font-weight: 700; color: #67e8f9;">{{ (dnn_metadata.get('top3_accuracy', 0) * 100)|round(2) }}%</div>
+      </div>
+
+      <div>
+        <span style="font-size: 0.75rem; text-transform: uppercase; color: var(--text-muted);">Macro F1-Score</span>
+        <div style="font-size: 0.92rem; font-weight: 700; color: #fcd34d;">{{ dnn_metadata.get('macro_f1', 0) }}</div>
+      </div>
+    </div>
+
+    <div style="font-size: 0.8rem; color: var(--text-muted); padding-top: 0.75rem; border-top: 1px solid var(--border-subtle);">
+      Trained on: {{ dnn_metadata.get('trained_at', 'N/A') }} | Input features strictly validated for zero PII.
+    </div>
+  </div>
+{% endif %}
+
+<!-- Security Audit Log Table -->
+<div class="card" style="padding: 0; overflow: hidden;">
+  <div style="padding: 1.25rem 1.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h2 class="card-title" style="font-size: 1.15rem;">Structured Security Audit Trail</h2>
+      <p style="font-size: 0.82rem; color: var(--text-muted); margin-top: 0.2rem;">
+        Immutable logs for authentication, configuration adjustments, and report downloads.
+      </p>
+    </div>
+    <span style="font-size: 0.8rem; color: var(--text-muted);">Latest 20 Events</span>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table" style="margin: 0;">
+      <thead>
+        <tr>
+          <th>Timestamp (UTC)</th>
+          <th>Event Type</th>
+          <th>Severity</th>
+          <th>Actor Pseudonym</th>
+          <th>IP Address</th>
+          <th>Audit Details</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for aud in audits %}
+          <tr>
+            <td style="font-size: 0.8rem; color: var(--text-muted); white-space: nowrap;">
+              {{ aud.created_at.strftime('%Y-%m-%d %H:%M:%S') }}
+            </td>
+            <td style="color: #ffffff; font-weight: 600; font-size: 0.85rem;">{{ aud.event_type }}</td>
+            <td>
+              <span class="badge {% if aud.severity in ['CRITICAL', 'SUSPICIOUS'] %}badge-rose{% elif aud.severity == 'WARNING' %}badge-amber{% else %}badge-indigo{% endif %}" style="font-size: 0.68rem;">
+                {{ aud.severity }}
+              </span>
+            </td>
+            <td><code>{{ aud.actor_pseudonym[:8] if aud.actor_pseudonym else 'Anonymous' }}</code></td>
+            <td style="font-size: 0.82rem; font-family: var(--font-mono);">{{ aud.ip_address }}</td>
+            <td style="font-size: 0.8rem; color: var(--text-secondary); max-width: 250px;">
+              {{ aud.details_json }}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

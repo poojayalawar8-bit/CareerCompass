@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+
+{% block title %}Account Settings - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="max-width: 540px; margin: 2rem auto;">
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1.25rem; display: inline-flex; align-items: center; gap: 0.4rem;">
+    ← Back to Dashboard
+  </a>
+
+  <div class="card" style="padding: 2.25rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+    <div style="margin-bottom: 1.75rem;">
+      <h1 class="card-title" style="font-size: 1.55rem; font-weight: 800; color: #0f172a; margin-bottom: 0.35rem;">Student Profile & Settings</h1>
+      <p class="card-subtitle" style="font-size: 0.9rem; color: #64748b;">Manage your personal preferences and academic background.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('student.profile') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" for="display_name" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Preferred Display Name</label>
+        <input type="text" id="display_name" name="display_name" class="form-control" value="{{ profile.display_name if profile else '' }}" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" for="school_board" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">High School Examination Board</label>
+        <select id="school_board" name="school_board" class="form-control" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff;">
+          <option value="CBSE" {% if profile and profile.school_board == 'CBSE' %}selected{% endif %}>CBSE (Central Board of Secondary Education)</option>
+          <option value="ICSE" {% if profile and profile.school_board == 'ICSE' %}selected{% endif %}>ICSE / ISC (Council for the Indian School Certificate Examinations)</option>
+          <option value="State Board" {% if profile and profile.school_board == 'State Board' %}selected{% endif %}>State Secondary Board</option>
+          <option value="IB" {% if profile and profile.school_board == 'IB' %}selected{% endif %}>International Baccalaureate (IB)</option>
+          <option value="Cambridge" {% if profile and profile.school_board == 'Cambridge' %}selected{% endif %}>Cambridge (IGCSE / A-Levels)</option>
+          <option value="Other" {% if profile and profile.school_board == 'Other' %}selected{% endif %}>Other Recognized System</option>
+        </select>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label class="form-label" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Account Identifier</label>
+        <input type="text" class="form-control" value="{{ user.pseudonym_id }}" readonly style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #e2e8f0; border-radius: 8px; background: #f8fafc; color: #64748b; font-family: monospace; font-size: 0.85rem;">
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.35rem;">Unique identifier for your encrypted records and audit trails.</div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 0.95rem; font-weight: 600; border-radius: 8px;">
+        Save Changes
+      </button>
+    </form>
+  </div>
+</div>
+{% endblock %}
+

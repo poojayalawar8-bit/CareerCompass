@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+
+{% block title %}403 Forbidden - Access Denied{% endblock %}
+
+{% block content %}
+<div style="max-width: 500px; margin: 3rem auto; text-align: center;">
+  <div class="card" style="padding: 3rem 2rem; border-color: rgba(244,63,94,0.3);">
+    <div style="font-size: 3rem; margin-bottom: 1rem;">⛔</div>
+    <h1 class="card-title" style="font-size: 2rem; color: #fda4af; margin-bottom: 0.5rem;">403 Access Denied</h1>
+    <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 2rem; line-height: 1.6;">
+      You do not possess the required authorization or role permissions to access this protected resource. 
+      This access violation has been logged for security audit tracking.
+    </p>
+    <a href="{{ url_for('public.index') }}" class="btn btn-primary">Return to Home Page →</a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block title %}Create Account - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="max-width: 520px; margin: 2rem auto;">
+  <div class="card" style="padding: 2.25rem; border: 1px solid #e2e8f0; border-radius: 12px; background: #ffffff; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);">
+    <div style="text-align: center; margin-bottom: 1.75rem;">
+      <span class="badge" style="background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Secure Registration</span>
+      <h1 class="card-title" style="font-size: 1.6rem; font-weight: 800; color: #0f172a; margin-top: 0.5rem; margin-bottom: 0.35rem;">Create Student Account</h1>
+      <p class="card-subtitle" style="font-size: 0.9rem; color: #64748b;">Get personalized career matches, skill gap analysis, and tailored learning plans.</p>
+    </div>
+
+    <form method="POST" action="{{ url_for('auth.register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" for="display_name" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Full Name / Preferred Name</label>
+        <input type="text" id="display_name" name="display_name" class="form-control" placeholder="e.g. Aarav Sharma" value="{{ display_name or '' }}" required style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.35rem;">Used for your dashboard greeting and career reports.</div>
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.25rem;">
+        <label class="form-label" for="email" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Email Address</label>
+        <input type="email" id="email" name="email" class="form-control" placeholder="student@example.com" value="{{ email or '' }}" required autocomplete="email" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
+        <div class="form-group">
+          <label class="form-label" for="password" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Password</label>
+          <input type="password" id="password" name="password" class="form-control" placeholder="••••••••••••" required autocomplete="new-password" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+
+        <div class="form-group">
+          <label class="form-label" for="confirm_password" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">Confirm Password</label>
+          <input type="password" id="confirm_password" name="confirm_password" class="form-control" placeholder="••••••••••••" required autocomplete="new-password" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px;">
+        </div>
+      </div>
+
+      <div style="background: #f8fafc; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid #e2e8f0; margin-bottom: 1.25rem; font-size: 0.78rem; color: #64748b;">
+        🔒 <strong>Password Policy:</strong> At least 8 characters with 1 uppercase, 1 lowercase, 1 digit, and 1 special character (@$!%*?&#^...).
+      </div>
+
+      <div class="form-group" style="margin-bottom: 1.5rem;">
+        <label class="form-label" for="school_board" style="display: block; font-size: 0.85rem; font-weight: 600; color: #334155; margin-bottom: 0.4rem;">High School Examination Board</label>
+        <select id="school_board" name="school_board" class="form-control" style="width: 100%; padding: 0.75rem 1rem; border: 1px solid #cbd5e1; border-radius: 8px; background: #ffffff;">
+          <option value="CBSE">CBSE (Central Board of Secondary Education)</option>
+          <option value="ICSE">ICSE / ISC (Council for the Indian School Certificate Examinations)</option>
+          <option value="State Board">State Secondary Board</option>
+          <option value="IB">International Baccalaureate (IB)</option>
+          <option value="Cambridge">Cambridge IGCSE / A-Levels</option>
+          <option value="Other">Other Recognized System</option>
+        </select>
+      </div>
+
+      <!-- Consent Disclosures -->
+      <div style="background: #eff6ff; padding: 1rem; border-radius: 8px; border: 1px solid #bfdbfe; margin-bottom: 1.5rem;">
+        <div style="display: flex; align-items: flex-start; gap: 0.6rem; margin-bottom: 0.75rem;">
+          <input type="checkbox" id="consent_core" name="consent_core" required style="margin-top: 0.25rem;">
+          <label for="consent_core" style="font-size: 0.82rem; color: #334155; cursor: pointer; line-height: 1.4;">
+            <strong>Core Assessment Consent (Required):</strong> I agree to the processing of my academic marks and assessment responses solely for generating career readiness guidance.
+          </label>
+        </div>
+
+        <div style="display: flex; align-items: flex-start; gap: 0.6rem;">
+          <input type="checkbox" id="consent_research" name="consent_research" style="margin-top: 0.25rem;">
+          <label for="consent_research" style="font-size: 0.82rem; color: #334155; cursor: pointer; line-height: 1.4;">
+            <strong>Skill Analytics Consent:</strong> I permit my scores to be included in anonymous analytics to improve career readiness benchmarks.
+          </label>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; padding: 0.85rem; font-size: 1rem; font-weight: 600; border-radius: 8px;">
+        Register & Begin Career Journey →
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 1.5rem; font-size: 0.88rem; color: #64748b;">
+      Already have an account? <a href="{{ url_for('auth.login') }}" style="font-weight: 600; color: #2563eb; text-decoration: none;">Sign in here</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+

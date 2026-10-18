@@ -1,0 +1,12 @@
+{
+  "model_name": "Random Forest Baseline",
+  "version": "rf_v1.0.0",
+  "algorithm": "sklearn.ensemble.RandomForestClassifier",
+  "training_samples": 2000,
+  "features_count": 30,
+  "top1_accuracy": 0.7375,
+  "top3_accuracy": 0.995,
+  "macro_f1": 0.7266,
+  "trained_at": "2026-10-15T15:57:20.045223+00:00",
+  "notes": "Trained on synthetic educational data. Prototype only."
+}

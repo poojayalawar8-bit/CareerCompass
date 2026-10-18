@@ -1,0 +1,153 @@
+{% extends "base.html" %}
+
+{% block title %}Adaptive General Aptitude Assessment - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="max-width: 820px; margin: 1rem auto;">
+  <a href="{{ url_for('student.dashboard') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1.25rem;">
+    ← Back to Dashboard
+  </a>
+
+  {% if active_attempt %}
+    <!-- ACTIVE COMPUTERIZED ADAPTIVE TEST INTERFACE -->
+    <div class="test-box" id="test-interface-box">
+      <!-- Test Header Info: Category, Difficulty, Counter, Auto-Save, Timer -->
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem;">
+        <div style="display: flex; align-items: center; gap: 0.5rem;">
+          <span class="badge badge-indigo" id="question-category">General Aptitude</span>
+          <span class="badge badge-cyan" id="difficulty-badge">Level 2: Moderate</span>
+          <span style="font-size: 0.75rem; color: var(--success-text); display: inline-flex; align-items: center; gap: 0.25rem; background: var(--success-light); padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); border: 1px solid var(--success-border);">
+            <span style="display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--success);"></span> Auto-Save Active
+          </span>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.85rem;">
+          <span style="font-size: 0.85rem; font-weight: 600; color: var(--text-muted);" id="question-progress-text">
+            Question 1 of 10
+          </span>
+          <div style="background: var(--bg-subtle); padding: 0.35rem 0.75rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-family: var(--font-mono); font-weight: 700; font-size: 0.92rem; color: var(--text-primary); display: flex; align-items: center; gap: 0.35rem;" id="timer-box">
+            <span>⏱️</span> <span id="timer-countdown">1:00</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Adaptive Progress Bar -->
+      <div class="progress-bar-container" style="height: 8px; margin-bottom: 1.5rem;">
+        <div class="progress-bar-fill" id="progress-bar-fill" style="width: 10%;"></div>
+      </div>
+
+      <!-- Question Text -->
+      <div style="margin: 1.5rem 0 1.5rem;">
+        <h2 id="question-text" style="font-size: 1.25rem; font-weight: 700; line-height: 1.5; color: var(--text-primary);">
+          Loading assessment question...
+        </h2>
+      </div>
+
+      <!-- Answer Options Container -->
+      <div id="options-container" style="margin-bottom: 1.5rem; display: flex; flex-direction: column; gap: 0.65rem;">
+        <!-- Injected via adaptive_test.js -->
+      </div>
+
+      <!-- Action Buttons & Feedback Card -->
+      <div style="display: flex; justify-content: space-between; align-items: center; min-height: 48px;">
+        <button type="button" id="submit-answer-btn" class="btn btn-primary" disabled>
+          Submit Answer & Verify →
+        </button>
+      </div>
+
+      <!-- Instant Feedback Modal/Alert -->
+      <div id="feedback-card" style="display: none; margin-top: 1.5rem;">
+        <div id="feedback-text" style="margin-bottom: 1rem; font-size: 0.92rem; line-height: 1.6;"></div>
+        <button type="button" id="next-question-btn" class="btn btn-primary btn-sm">
+          Next Adaptive Question →
+        </button>
+      </div>
+    </div>
+
+    <!-- COMPLETION SCREEN (INLINE) -->
+    <div id="completion-screen" style="display: none;">
+      <div class="card" style="text-align: center; padding: 3rem 2rem;">
+        <div style="width: 72px; height: 72px; border-radius: 50%; background: var(--success-light); color: var(--success); display: flex; align-items: center; justify-content: center; font-size: 2.2rem; margin: 0 auto 1.25rem; border: 2px solid var(--success-border);">
+          ✓
+        </div>
+        <span class="badge badge-emerald" style="margin-bottom: 0.5rem;">Assessment Completed</span>
+        <h1 style="font-size: 1.85rem; font-weight: 800; color: var(--text-primary); margin-bottom: 0.5rem;">
+          Assessment Summary & Score
+        </h1>
+        <p style="color: var(--text-muted); max-width: 500px; margin: 0 auto 1.5rem; font-size: 0.9rem;">
+          Great work! Your adaptive cognitive aptitude assessment is finalized. Your responses have been recorded and incorporated into your Career Readiness Score.
+        </p>
+
+        <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 1.5rem; max-width: 480px; margin: 0 auto 2rem; border: 1px solid var(--border-subtle); text-align: left;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
+            <strong style="color: var(--text-secondary);">Verified Aptitude Score:</strong>
+            <span id="final-score-display" style="font-size: 1.6rem; font-weight: 800; color: var(--primary);">--/100</span>
+          </div>
+          <p id="final-summary-display" style="font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; margin: 0;">
+            Benchmark calculated across numerical, analytical, pattern recognition, and logical reasoning dimensions.
+          </p>
+        </div>
+
+        <div style="display: flex; justify-content: center; gap: 0.75rem;">
+          <a href="{{ url_for('assessment.results') }}" class="btn btn-outline btn-md">
+            View Cognitive Breakdown
+          </a>
+          <a href="{{ url_for('recommendation.view_report') }}" class="btn btn-primary btn-md">
+            Review Career Matches →
+          </a>
+        </div>
+      </div>
+    </div>
+
+  {% else %}
+    <!-- START NEW ADAPTIVE SESSION CARD -->
+    <div class="card" style="text-align: center; padding: 3rem 2rem;">
+      <div style="width: 64px; height: 64px; border-radius: var(--radius-full); background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 2rem; margin: 0 auto 1.25rem;">
+        🧠
+      </div>
+      <h1 class="card-title" style="font-size: 1.85rem; margin-bottom: 0.5rem;">Adaptive Aptitude Assessment</h1>
+      <p style="color: var(--text-muted); max-width: 600px; margin: 0 auto 2rem; font-size: 0.92rem; line-height: 1.6;">
+        Our Computerized Adaptive Testing (CAT) assessment begins at moderate difficulty and dynamically adjusts 
+        each subsequent question to match your performance level. It covers 
+        <strong>Numerical, Logical, Analytical, Spatial, and Problem-Solving</strong> reasoning.
+      </p>
+
+      {% if latest_result %}
+        <div style="background: var(--bg-subtle); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); padding: 1.25rem; max-width: 480px; margin: 0 auto 2rem; text-align: left;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.35rem;">
+            <strong style="color: var(--text-secondary); font-size: 0.88rem;">Latest Aptitude Score:</strong>
+            <span style="font-size: 1.35rem; font-weight: 800; color: var(--primary);">{{ latest_result.overall_score }}/100</span>
+          </div>
+          <p style="font-size: 0.82rem; color: var(--text-muted); margin: 0;">
+            {{ latest_result.summary_text }}
+          </p>
+        </div>
+      {% endif %}
+
+      <div style="display: flex; justify-content: center; gap: 0.75rem;">
+        <form method="POST" action="{{ url_for('assessment.aptitude_start') }}">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <button type="submit" class="btn btn-primary btn-lg">
+            {% if latest_result %}Retake Assessment →{% else %}Begin 10-Question Adaptive Test →{% endif %}
+          </button>
+        </form>
+
+        {% if latest_result %}
+          <a href="{{ url_for('assessment.results') }}" class="btn btn-outline btn-lg">View Detailed Scores</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+{% if active_attempt %}
+  <script src="{{ url_for('static', filename='js/adaptive_test.js') }}"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function() {
+      new AdaptiveTestUI({{ active_attempt.id }}, "{{ csrf_token() }}");
+    });
+  </script>
+{% endif %}
+{% endblock %}

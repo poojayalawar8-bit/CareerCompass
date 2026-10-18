@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+
+{% block title %}11 CSE Specializations & Career Tracks - CareerCompass{% endblock %}
+
+{% block content %}
+<div style="margin-bottom: 2.5rem; text-align: center; max-width: 800px; margin-left: auto; margin-right: auto;">
+  <span class="badge" style="background: #f0fdf4; color: #16a34a; border: 1px solid #bbf7d0; padding: 0.25rem 0.65rem; border-radius: 9999px; font-size: 0.75rem; font-weight: 600;">Technical Tracks</span>
+  <h1 style="font-size: 2.3rem; font-weight: 800; color: #0f172a; margin-top: 0.5rem; margin-bottom: 0.75rem;">
+    11 CSE Specializations & Tracks
+  </h1>
+  <p style="color: #64748b; font-size: 1.05rem;">
+    Universities structure modern computer science education through specialized degree programs, 
+    departmental concentrations, and elective study paths. Explore which specialization fits your strengths.
+  </p>
+</div>
+
+
+<div class="grid-2">
+  {% for s in specializations %}
+    <div class="card" style="display: flex; flex-direction: column;">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <span class="badge badge-indigo" style="font-size: 0.82rem; padding: 0.35rem 0.7rem;">{{ s.code }}</span>
+        <span class="badge badge-emerald">{{ s.degree_type }}</span>
+      </div>
+
+      <h2 class="card-title" style="font-size: 1.3rem; margin-bottom: 0.5rem;">{{ s.name }}</h2>
+      <p style="font-size: 0.88rem; color: var(--text-secondary); margin-bottom: 1rem;">
+        {{ s.description }}
+      </p>
+
+      <div style="margin-bottom: 1rem;">
+        <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
+          Specialized Subjects
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.3rem;">
+          {% for sub in s.get_subjects()[:4] %}
+            <span style="background: rgba(255,255,255,0.05); font-size: 0.78rem; padding: 0.2rem 0.5rem; border-radius: var(--radius-sm); color: var(--text-secondary);">
+              {{ sub }}
+            </span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="margin-bottom: 1.25rem;">
+        <div style="font-size: 0.76rem; font-weight: 700; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
+          Key Industry Skills
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 0.3rem;">
+          {% for sk in s.get_skills()[:4] %}
+            <span class="badge badge-cyan" style="font-size: 0.72rem;">{{ sk }}</span>
+          {% endfor %}
+        </div>
+      </div>
+
+      <div style="margin-top: auto; padding-top: 0.85rem; border-top: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
+        <span style="font-size: 0.82rem; color: var(--accent-indigo);">
+          Careers: {{ s.get_careers()[0] if s.get_careers() else 'Specialist' }}
+        </span>
+        {% if current_user %}
+          <a href="{{ url_for('recommendation.view_report') }}" class="btn btn-secondary btn-sm">Check Alignment →</a>
+        {% else %}
+          <a href="{{ url_for('auth.register') }}" class="btn btn-secondary btn-sm">Assess Match →</a>
+        {% endif %}
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}

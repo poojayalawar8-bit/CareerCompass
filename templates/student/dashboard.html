@@ -1,0 +1,550 @@
+{% extends "base.html" %}
+
+{% block title %}Student Dashboard - CareerCompass{% endblock %}
+
+{% block content %}
+<!-- Mobile Sidebar Toggle -->
+<button type="button" class="sidebar-toggle-btn" onclick="document.getElementById('student-sidebar').classList.toggle('show');">
+  ☰ Navigation Menu
+</button>
+
+<div class="dashboard-layout">
+  <!-- ============================================== -->
+  <!-- SIDEBAR NAVIGATION                             -->
+  <!-- ============================================== -->
+  <aside class="dashboard-sidebar" id="student-sidebar">
+    <div class="sidebar-heading">Portal Navigation</div>
+    <ul class="sidebar-nav">
+      <li>
+        <a href="{{ url_for('student.dashboard') }}" class="sidebar-link active">
+          <span class="sidebar-icon">📊</span>
+          <span>Dashboard</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('assessment.aptitude_view') }}" class="sidebar-link">
+          <span class="sidebar-icon">🧠</span>
+          <span>Assessments</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('recommendation.view_report') }}" class="sidebar-link">
+          <span class="sidebar-icon">🎯</span>
+          <span>Career Matches</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('recommendation.skill_gap_view') }}" class="sidebar-link">
+          <span class="sidebar-icon">📈</span>
+          <span>Skill Gap</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('recommendation.view_roadmap') }}" class="sidebar-link">
+          <span class="sidebar-icon">🗺️</span>
+          <span>Learning Plan</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('recommendation.view_report') }}" class="sidebar-link">
+          <span class="sidebar-icon">📄</span>
+          <span>Reports</span>
+        </a>
+      </li>
+      <li>
+        <a href="{{ url_for('student.profile') }}" class="sidebar-link">
+          <span class="sidebar-icon">⚙️</span>
+          <span>Settings</span>
+        </a>
+      </li>
+    </ul>
+
+    <div style="margin-top: 2rem; padding: 1rem; background: var(--bg-subtle); border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+      <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.35rem;">
+        <span style="font-size: 1.1rem;">💡</span>
+        <strong style="font-size: 0.82rem; color: var(--text-primary);">Career Advisor</strong>
+      </div>
+      <p style="font-size: 0.78rem; color: var(--text-muted); margin-bottom: 0.75rem;">
+        Need advice on projects or preparing for {{ target_career }} roles?
+      </p>
+      <button type="button" class="btn btn-outline btn-sm" style="width: 100%;" onclick="openAssistantModal();">
+        Ask Advisor
+      </button>
+    </div>
+  </aside>
+
+  <!-- ============================================== -->
+  <!-- MAIN CONTENT AREA                              -->
+  <!-- ============================================== -->
+  <main class="dashboard-main">
+    <!-- 1. WELCOME SECTION -->
+    <div class="card" style="margin-bottom: 1.5rem; background: #ffffff; border-left: 4px solid var(--primary);">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+        <div>
+          <h1 style="font-size: 1.85rem; font-weight: 800; color: #0f172a; margin-bottom: 0.25rem;">
+            {{ greeting }}, {{ profile.display_name if profile else 'Student' }}
+          </h1>
+          <p style="color: var(--text-muted); font-size: 0.9rem; margin: 0;">
+            Welcome to your career readiness dashboard. Track your competencies, close your skill gaps, and execute your learning plan.
+          </p>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.75rem;">
+          <a href="{{ url_for('recommendation.view_report') }}" class="btn btn-primary btn-sm">
+            View Career Match Report →
+          </a>
+          <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('target-career-modal').style.display='flex';">
+            Change Target Career
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2, 3, 4, 5. METRICS GRID: READINESS SCORE, TARGET CAREER, SKILL PROGRESS, ASSESSMENT STATUS -->
+    <div class="grid-4" style="margin-bottom: 1.5rem;">
+      <!-- 2. CAREER READINESS SCORE -->
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+          <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+            Career Readiness
+          </span>
+          <span class="badge badge-indigo">Benchmark</span>
+        </div>
+        <div style="display: flex; align-items: baseline; gap: 0.5rem; margin: 0.4rem 0;">
+          <span style="font-size: 2.5rem; font-weight: 800; color: var(--primary);">
+            {{ readiness_score }}%
+          </span>
+          <span style="font-size: 0.85rem; color: var(--text-muted); font-weight: 500;">
+            {% if readiness_score >= 80 %}Production Ready{% elif readiness_score >= 65 %}Developing Competency{% else %}Foundations Phase{% endif %}
+          </span>
+        </div>
+        <div class="progress-bar-container">
+          <div class="progress-bar-fill {% if readiness_score >= 80 %}success{% elif readiness_score >= 65 %}{% else %}warning{% endif %}" style="width: {{ readiness_score }}%;"></div>
+        </div>
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.5rem;">
+          Synthesized from aptitude, domain tests, and skills
+        </div>
+      </div>
+
+      <!-- 3. TARGET CAREER -->
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+          <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+            Target Career
+          </span>
+          <span class="badge badge-emerald">Active Focus</span>
+        </div>
+        <div style="margin: 0.4rem 0;">
+          <div style="font-size: 1.35rem; font-weight: 800; color: var(--text-primary); line-height: 1.25;">
+            {{ target_career }}
+          </div>
+          <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 0.25rem;">
+            Aligned Discipline: {{ best_match.title if best_match else 'Computing & Software' }}
+          </div>
+        </div>
+        <div style="margin-top: auto; padding-top: 0.5rem;">
+          <a href="{{ url_for('recommendation.skill_gap_view') }}" style="font-size: 0.82rem; font-weight: 600; color: var(--primary);">
+            Analyze Required Skills →
+          </a>
+        </div>
+      </div>
+
+      <!-- 4. SKILL PROGRESS SUMMARY -->
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem;">
+          <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+            Skill Progress
+          </span>
+          <a href="{{ url_for('recommendation.skill_gap_view') }}" style="font-size: 0.78rem; font-weight: 600;">View All</a>
+        </div>
+        
+        <div>
+          {% for sk in skill_progress[:3] %}
+            <div style="margin-bottom: 0.55rem;">
+              <div style="display: flex; justify-content: space-between; font-size: 0.82rem; margin-bottom: 2px;">
+                <span style="font-weight: 600; color: var(--text-primary);">{{ sk.skill_name }}</span>
+                <span style="font-weight: 700; color: var(--primary);">{{ sk.proficiency_level }}%</span>
+              </div>
+              <div class="progress-bar-container" style="height: 5px; margin: 0;">
+                <div class="progress-bar-fill {% if sk.proficiency_level >= 75 %}success{% elif sk.proficiency_level >= 50 %}{% else %}warning{% endif %}" style="width: {{ sk.proficiency_level }}%;"></div>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+
+        <div style="font-size: 0.75rem; color: var(--text-muted); margin-top: 0.25rem;">
+          Based on coursework & assessments
+        </div>
+      </div>
+
+      <!-- 5. ASSESSMENT STATUS -->
+      <div class="card" style="display: flex; flex-direction: column; justify-content: space-between;">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+          <span style="font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted);">
+            Assessment Status
+          </span>
+          {% if assessment_status.all_completed %}
+            <span class="badge badge-emerald">Complete</span>
+          {% else %}
+            <span class="badge badge-amber">Action Required</span>
+          {% endif %}
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 0.45rem; font-size: 0.82rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-secondary);">Adaptive Aptitude</span>
+            {% if assessment_status.aptitude == 'Completed' %}
+              <span class="badge badge-emerald">Completed</span>
+            {% else %}
+              <a href="{{ url_for('assessment.aptitude_view') }}" class="badge badge-amber">Pending →</a>
+            {% endif %}
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-secondary);">Domain Assessment</span>
+            {% if assessment_status.domain == 'Completed' %}
+              <span class="badge badge-emerald">Completed</span>
+            {% else %}
+              <a href="{{ url_for('assessment.domain_view') }}" class="badge badge-amber">Pending →</a>
+            {% endif %}
+          </div>
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="color: var(--text-secondary);">Career Preferences</span>
+            {% if assessment_status.interest == 'Completed' %}
+              <span class="badge badge-emerald">Completed</span>
+            {% else %}
+              <a href="{{ url_for('assessment.interest_view') }}" class="badge badge-amber">Pending →</a>
+            {% endif %}
+          </div>
+        </div>
+
+        <div style="margin-top: 0.5rem;">
+          <a href="{{ url_for('assessment.aptitude_view') }}" style="font-size: 0.8rem; font-weight: 600; color: var(--primary);">
+            Open Assessment Center →
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6. RECENT ACTIVITY & 7. CAREER MATCH SECTION (SPLIT 2 COLUMNS) -->
+    <div class="grid-2" style="margin-bottom: 1.5rem;">
+      <!-- 7. CAREER MATCH SECTION -->
+      <div class="card" style="display: flex; flex-direction: column;">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-indigo">Career Match Analysis</span>
+            <h2 class="card-title" style="margin-top: 0.35rem;">Recommended Career Alignment</h2>
+          </div>
+          {% if best_match %}
+            <a href="{{ url_for('recommendation.view_report') }}" class="btn btn-outline btn-sm">Full Match Report →</a>
+          {% endif %}
+        </div>
+
+        {% if best_match %}
+          <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 1.25rem; margin-bottom: 1.25rem;">
+            <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 0.5rem;">
+              <div>
+                <span class="badge badge-cyan" style="margin-bottom: 0.35rem;">Top Recommendation</span>
+                <h3 style="font-size: 1.25rem; font-weight: 800; color: var(--text-primary); margin: 0;">
+                  {{ best_match.title }} ({{ best_match.branch_code }})
+                </h3>
+                <span style="font-size: 0.82rem; color: var(--text-muted);">{{ best_match.category }}</span>
+              </div>
+              <div style="text-align: right;">
+                <span style="font-size: 1.6rem; font-weight: 800; color: var(--primary);">
+                  {{ best_match.suitability_score }}%
+                </span>
+                <div style="font-size: 0.72rem; color: var(--text-muted); font-weight: 600;">Match Rating</div>
+              </div>
+            </div>
+
+            <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 0.85rem; line-height: 1.5;">
+              {{ best_match.description[:180] }}...
+            </p>
+
+            <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+              {% for cr in best_match.careers[:3] %}
+                <span class="badge badge-secondary" style="font-size: 0.75rem;">💼 {{ cr }}</span>
+              {% endfor %}
+            </div>
+          </div>
+
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-top: auto;">
+            <a href="{{ url_for('recommendation.download_pdf') }}" class="btn btn-outline btn-sm">
+              📥 Download Report (PDF)
+            </a>
+            <a href="{{ url_for('recommendation.compare_branches') }}" class="btn btn-secondary btn-sm">
+              Compare Alternative Paths
+            </a>
+          </div>
+
+        {% else %}
+          <!-- EMPTY STATE: CAREER MATCHES -->
+          <div class="empty-state">
+            <div class="empty-state-icon">🎯</div>
+            <h3 class="empty-state-title">Complete an assessment to receive career matches.</h3>
+            <p class="empty-state-desc">
+              Your personalized career matches and readiness scores are computed once you complete your adaptive assessment.
+            </p>
+            <form method="POST" action="{{ url_for('recommendation.generate') }}">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" class="btn btn-primary btn-sm">
+                Generate Career Matches Now →
+              </button>
+            </form>
+          </div>
+        {% endif %}
+      </div>
+
+      <!-- 6. RECENT ACTIVITY SECTION -->
+      <div class="card" style="display: flex; flex-direction: column;">
+        <div class="card-header">
+          <div>
+            <span class="badge badge-secondary">Audit & Timeline</span>
+            <h2 class="card-title" style="margin-top: 0.35rem;">Recent Platform Activity</h2>
+          </div>
+          <span style="font-size: 0.78rem; color: var(--text-muted);">Real-time Telemetry</span>
+        </div>
+
+        {% if recent_activities %}
+          <ul class="activity-feed">
+            {% for act in recent_activities %}
+              <li class="activity-item">
+                <div class="activity-icon-badge">
+                  {% if 'Assessment' in act.action %}🧠
+                  {% elif 'Recommendation' in act.action %}🎯
+                  {% elif 'PDF' in act.action %}📥
+                  {% elif 'Roadmap' in act.action %}🗺️
+                  {% elif 'Login' in act.action %}🔑
+                  {% else %}⚡{% endif %}
+                </div>
+                <div class="activity-details">
+                  <div class="activity-action">{{ act.action }}</div>
+                  <div class="activity-desc">{{ act.details or 'Action logged successfully.' }}</div>
+                </div>
+                <div class="activity-time">
+                  {{ act.created_at.strftime('%b %d, %H:%M') if act.created_at else 'Recent' }}
+                </div>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <!-- EMPTY STATE: RECENT ACTIVITY -->
+          <div class="empty-state" style="padding: 2rem 1rem;">
+            <div class="empty-state-icon">📋</div>
+            <h3 class="empty-state-title">No recent activity recorded.</h3>
+            <p class="empty-state-desc">
+              Your assessment submissions, report downloads, and milestones will automatically appear here.
+            </p>
+          </div>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- 8. LEARNING PROGRESS SECTION -->
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="badge badge-emerald">Active Learning Plan</span>
+          <h2 class="card-title" style="margin-top: 0.35rem;">
+            {{ roadmap.title if roadmap else '4-Week Structured Readiness Plan' }}
+          </h2>
+        </div>
+        {% if roadmap %}
+          <a href="{{ url_for('recommendation.view_roadmap') }}" class="btn btn-outline btn-sm">Open Full Plan →</a>
+        {% endif %}
+      </div>
+
+      {% if roadmap %}
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+          <div>
+            <span style="font-size: 0.88rem; font-weight: 600; color: var(--text-primary);">Overall Plan Progress</span>
+            <span style="font-size: 0.82rem; color: var(--text-muted); margin-left: 0.5rem;">
+              {{ roadmap_stats.completed }} of {{ roadmap_stats.total }} milestones achieved
+            </span>
+          </div>
+          <span style="font-size: 1rem; font-weight: 800; color: var(--primary);">{{ roadmap_stats.pct }}%</span>
+        </div>
+        <div class="progress-bar-container" style="height: 8px; margin-bottom: 1.5rem;">
+          <div class="progress-bar-fill success" style="width: {{ roadmap_stats.pct }}%;"></div>
+        </div>
+
+        <!-- Weekly Modules Overview -->
+        <div class="grid-4">
+          {% for w in roadmap.get_milestones() %}
+            <div style="background: var(--bg-subtle); border-radius: var(--radius-md); padding: 1rem; border: 1px solid var(--border-subtle);">
+              <div style="font-size: 0.75rem; font-weight: 700; text-transform: uppercase; color: var(--primary); margin-bottom: 0.25rem;">
+                Week {{ w.week }}
+              </div>
+              <h4 style="font-size: 0.92rem; font-weight: 700; color: var(--text-primary); margin-bottom: 0.5rem; line-height: 1.3;">
+                {{ w.title.replace('Week ' ~ w.week ~ ': ', '') }}
+              </h4>
+              <ul style="list-style: none; padding: 0; font-size: 0.78rem; color: var(--text-muted);">
+                {% for m in w.milestones[:2] %}
+                  <li style="margin-bottom: 0.35rem; display: flex; align-items: flex-start; gap: 0.35rem;">
+                    <span>•</span>
+                    <span>{{ m[:50] }}...</span>
+                  </li>
+                {% endfor %}
+              </ul>
+            </div>
+          {% endfor %}
+        </div>
+
+      {% else %}
+        <!-- EMPTY STATE: LEARNING PLAN -->
+        <div class="empty-state">
+          <div class="empty-state-icon">🗺️</div>
+          <h3 class="empty-state-title">No learning plan available.</h3>
+          <p class="empty-state-desc">
+            Generate a roadmap to begin your journey. A tailored 4-week weekly module schedule will be created for your target career.
+          </p>
+          <a href="{{ url_for('recommendation.view_roadmap') }}" class="btn btn-primary btn-sm">
+            Generate Learning Plan →
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </main>
+</div>
+
+<!-- ============================================== -->
+<!-- MODAL: TARGET CAREER SELECTION                 -->
+<!-- ============================================== -->
+<div id="target-career-modal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 200; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card" style="max-width: 480px; width: 100%; box-shadow: var(--shadow-lg);">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+      <h3 class="card-title">Set Target Career Focus</h3>
+      <button type="button" style="background: none; border: none; font-size: 1.25rem; cursor: pointer;" onclick="document.getElementById('target-career-modal').style.display='none';">&times;</button>
+    </div>
+    <form method="POST" action="{{ url_for('student.update_target_career') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <div class="form-group">
+        <label class="form-label" for="target_career_input">Target Role / Discipline</label>
+        <select name="target_career" id="target_career_input" class="form-control">
+          <option value="AI Engineer" {% if target_career == 'AI Engineer' %}selected{% endif %}>AI Engineer</option>
+          <option value="Software Development Engineer" {% if target_career == 'Software Development Engineer' %}selected{% endif %}>Software Development Engineer</option>
+          <option value="Data Scientist" {% if target_career == 'Data Scientist' %}selected{% endif %}>Data Scientist</option>
+          <option value="Embedded Systems Engineer" {% if target_career == 'Embedded Systems Engineer' %}selected{% endif %}>Embedded Systems Engineer</option>
+          <option value="Robotics Hardware Engineer" {% if target_career == 'Robotics Hardware Engineer' %}selected{% endif %}>Robotics Hardware Engineer</option>
+          <option value="Full Stack Developer" {% if target_career == 'Full Stack Developer' %}selected{% endif %}>Full Stack Developer</option>
+          <option value="Power Systems Specialist" {% if target_career == 'Power Systems Specialist' %}selected{% endif %}>Power Systems Specialist</option>
+        </select>
+        <div class="form-hint">Updates skill gap recommendations and your personalized learning plan.</div>
+      </div>
+      <div style="display: flex; justify-content: flex-end; gap: 0.75rem; margin-top: 1.25rem;">
+        <button type="button" class="btn btn-secondary btn-sm" onclick="document.getElementById('target-career-modal').style.display='none';">Cancel</button>
+        <button type="submit" class="btn btn-primary btn-sm">Save Target Career</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ============================================== -->
+<!-- MODAL: GEMINI CAREER ASSISTANT                 -->
+<!-- ============================================== -->
+<div id="assistant-modal" style="display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6); z-index: 200; align-items: center; justify-content: center; padding: 1rem;">
+  <div class="card" style="max-width: 600px; width: 100%; max-height: 85vh; display: flex; flex-direction: column; box-shadow: var(--shadow-lg);">
+    <div style="display: flex; justify-content: space-between; align-items: center; padding-bottom: 0.75rem; border-bottom: 1px solid var(--border-subtle);">
+      <div style="display: flex; align-items: center; gap: 0.5rem;">
+        <div style="width: 32px; height: 32px; border-radius: var(--radius-full); background: var(--primary-light); color: var(--primary); display: flex; align-items: center; justify-content: center; font-size: 1rem;">
+          🧭
+        </div>
+        <div>
+          <h3 class="card-title" style="font-size: 1.05rem; margin: 0;">CareerCompass Advisor</h3>
+          <span style="font-size: 0.75rem; color: var(--text-muted);">Context-aware guidance for {{ target_career }}</span>
+        </div>
+      </div>
+      <button type="button" style="background: none; border: none; font-size: 1.25rem; cursor: pointer;" onclick="closeAssistantModal();">&times;</button>
+    </div>
+
+    <!-- Chat messages area -->
+    <div id="assistant-messages" style="flex: 1; overflow-y: auto; padding: 1rem 0; display: flex; flex-direction: column; gap: 0.85rem; min-height: 250px;">
+      <div style="background: var(--bg-subtle); padding: 0.85rem 1rem; border-radius: var(--radius-md); font-size: 0.88rem; color: var(--text-primary); line-height: 1.5;">
+        👋 Hello <strong>{{ profile.display_name if profile else 'Student' }}</strong>! I'm your CareerCompass career advisor. 
+        Your current readiness score is <strong>{{ readiness_score }}%</strong> for <strong>{{ target_career }}</strong>. 
+        How can I help you accelerate your technical preparation today?
+      </div>
+    </div>
+
+    <!-- Quick pills -->
+    <div style="display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 0.75rem;">
+      <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.75rem;" onclick="sendQuickPrompt('What projects should I build to bridge my missing skills?');">
+        Recommended Projects
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.75rem;" onclick="sendQuickPrompt('How should I prepare for technical interviews?');">
+        Interview Preparation
+      </button>
+      <button type="button" class="btn btn-secondary btn-sm" style="font-size: 0.75rem;" onclick="sendQuickPrompt('Which skills should I learn first?');">
+        High-ROI Skills
+      </button>
+    </div>
+
+    <!-- Input -->
+    <div style="display: flex; gap: 0.5rem;">
+      <input type="text" id="assistant-input" class="form-control" placeholder="Ask about skills, projects, or interview prep..." onkeydown="if(event.key==='Enter') sendAssistantQuery();">
+      <button type="button" class="btn btn-primary btn-sm" id="assistant-send-btn" onclick="sendAssistantQuery();">
+        Send
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+function openAssistantModal() {
+  document.getElementById('assistant-modal').style.display = 'flex';
+  document.getElementById('assistant-input').focus();
+}
+
+function closeAssistantModal() {
+  document.getElementById('assistant-modal').style.display = 'none';
+}
+
+function sendQuickPrompt(text) {
+  document.getElementById('assistant-input').value = text;
+  sendAssistantQuery();
+}
+
+async function sendAssistantQuery() {
+  const inputEl = document.getElementById('assistant-input');
+  const msg = inputEl.value.trim();
+  if (!msg) return;
+
+  const msgsContainer = document.getElementById('assistant-messages');
+
+  // Append user message
+  const userDiv = document.createElement('div');
+  userDiv.style.cssText = 'background: var(--primary); color: #ffffff; padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.88rem; align-self: flex-end; max-width: 80%;';
+  userDiv.innerText = msg;
+  msgsContainer.appendChild(userDiv);
+  inputEl.value = '';
+
+  // Append loading bubble
+  const loadDiv = document.createElement('div');
+  loadDiv.style.cssText = 'background: var(--bg-subtle); padding: 0.75rem 1rem; border-radius: var(--radius-md); font-size: 0.85rem; color: var(--text-muted); align-self: flex-start;';
+  loadDiv.innerText = 'Analyzing profile and generating recommendation...';
+  msgsContainer.appendChild(loadDiv);
+  msgsContainer.scrollTop = msgsContainer.scrollHeight;
+
+  try {
+    const res = await fetch("{{ url_for('student.career_assistant') }}", {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'X-CSRFToken': "{{ csrf_token() }}"
+      },
+      body: JSON.stringify({ message: msg })
+    });
+    const data = await res.json();
+    loadDiv.remove();
+
+    const replyDiv = document.createElement('div');
+    replyDiv.style.cssText = 'background: var(--bg-subtle); padding: 0.85rem 1rem; border-radius: var(--radius-md); font-size: 0.88rem; color: var(--text-primary); line-height: 1.6; align-self: flex-start; max-width: 90%; white-space: pre-line;';
+    replyDiv.innerText = data.reply;
+    msgsContainer.appendChild(replyDiv);
+    msgsContainer.scrollTop = msgsContainer.scrollHeight;
+  } catch (err) {
+    loadDiv.innerText = 'Unable to connect to advisory service. Please check network connection.';
+  }
+}
+</script>
+{% endblock %}

@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+
+{% block title %}{{ branch.name }} ({{ branch.code }}) - CareerCompass{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom: 2rem;">
+  <a href="{{ url_for('public.branches_directory') }}" class="btn btn-outline btn-sm" style="margin-bottom: 1rem;">
+    ← Back to All Branches
+  </a>
+
+  <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem;">
+    <div>
+      <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 0.5rem;">
+        <span class="badge badge-indigo" style="font-size: 0.95rem; padding: 0.4rem 0.85rem;">{{ branch.code }}</span>
+        <span class="badge badge-cyan">{{ branch.category }}</span>
+      </div>
+      <h1 style="font-size: 2.5rem; font-weight: 800;">{{ branch.name }}</h1>
+    </div>
+    
+    <div>
+      {% if current_user %}
+        <a href="{{ url_for('recommendation.compare_branches', b1=branch.code) }}" class="btn btn-primary">
+          Compare with Other Branches
+        </a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary">
+          Check Your Suitability Score →
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+
+<div class="grid-3" style="margin-bottom: 2.5rem;">
+  <!-- Left 2 Cols: Main Info -->
+  <div style="grid-column: span 2; display: flex; flex-direction: column; gap: 1.5rem;">
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom: 0.75rem;">Program Description & Scope</h2>
+      <p style="color: var(--text-secondary); font-size: 0.95rem; line-height: 1.7;">
+        {{ branch.description }}
+      </p>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom: 1rem;">Core University Subjects</h2>
+      <div class="grid-2">
+        {% for sub in branch.get_subjects() %}
+          <div style="display: flex; align-items: center; gap: 0.6rem; background: rgba(255,255,255,0.03); padding: 0.75rem 1rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+            <span style="color: var(--accent-indigo); font-weight: 700;">•</span>
+            <span style="font-size: 0.9rem; font-weight: 500;">{{ sub }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="card-title" style="margin-bottom: 1rem;">Beginner Starter Projects</h2>
+      <div class="grid-2">
+        {% for proj in branch.get_projects() %}
+          <div style="background: rgba(99, 102, 241, 0.06); padding: 1rem; border-radius: var(--radius-md); border: 1px solid rgba(99, 102, 241, 0.2);">
+            <div style="font-weight: 700; color: #a5b4fc; font-size: 0.95rem; margin-bottom: 0.35rem;">{{ proj }}</div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">Self-paced portfolio project for pre-engineering exploration.</div>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    {% if related_specs %}
+      <div class="card" style="border-color: rgba(16, 185, 129, 0.3);">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+          <h2 class="card-title" style="color: #6ee7b7;">Available CSE Specializations & Tracks</h2>
+          <a href="{{ url_for('public.specializations_directory') }}" class="btn btn-outline btn-sm">View All 11 →</a>
+        </div>
+        <div class="grid-2">
+          {% for spec in related_specs[:6] %}
+            <div style="background: rgba(255,255,255,0.03); padding: 0.85rem; border-radius: var(--radius-md); border: 1px solid var(--border-subtle);">
+              <div style="font-weight: 700; font-size: 0.92rem; color: var(--text-primary);">{{ spec.name }}</div>
+              <span class="badge badge-indigo" style="font-size: 0.7rem; margin-top: 0.25rem;">{{ spec.degree_type }}</span>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Right 1 Col: Skills, Careers, Resources -->
+  <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+    <div class="card">
+      <h3 class="card-title" style="font-size: 1.1rem; margin-bottom: 0.75rem;">Key Technical Skills</h3>
+      <div style="display: flex; flex-wrap: wrap; gap: 0.4rem;">
+        {% for sk in branch.get_skills() %}
+          <span class="badge badge-cyan" style="font-size: 0.78rem;">{{ sk }}</span>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title" style="font-size: 1.1rem; margin-bottom: 0.75rem;">Possible Career Roles</h3>
+      <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+        {% for role in branch.get_careers() %}
+          <div style="display: flex; align-items: center; gap: 0.5rem; font-size: 0.88rem; color: var(--text-secondary);">
+            <span style="color: var(--accent-emerald);">✔</span>
+            <span>{{ role }}</span>
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card">
+      <h3 class="card-title" style="font-size: 1.1rem; margin-bottom: 0.75rem;">Curated Learning Resources</h3>
+      <div style="display: flex; flex-direction: column; gap: 0.6rem;">
+        {% for res in branch.get_resources() %}
+          <div style="background: rgba(255,255,255,0.02); padding: 0.65rem 0.85rem; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle); font-size: 0.85rem; color: var(--text-secondary);">
+            📖 {{ res }}
+          </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <div class="card" style="background: rgba(99, 102, 241, 0.08); border-color: var(--border-glow);">
+      <h3 class="card-title" style="font-size: 1.05rem; margin-bottom: 0.5rem;">30-Day Exploration</h3>
+      <p style="font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.85rem;">
+        Complete our free adaptive aptitude assessment to unlock a personalized 4-week roadmap for this branch.
+      </p>
+      {% if current_user %}
+        <a href="{{ url_for('recommendation.view_roadmap') }}" class="btn btn-primary btn-sm" style="width: 100%;">
+          View Your Roadmap →
+        </a>
+      {% else %}
+        <a href="{{ url_for('auth.register') }}" class="btn btn-primary btn-sm" style="width: 100%;">
+          Get Started Now →
+        </a>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
